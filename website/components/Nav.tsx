@@ -18,6 +18,7 @@ export function Nav() {
           <Link href="/#lists">Lists</Link>
           <Link href="/#benchmarks">Benchmarks</Link>
           <Link href="/#limits">Limits</Link>
+          <Link href="/#roadmap">Roadmap</Link>
           <Link href="/playground/" className={inPlayground ? 'active' : undefined} aria-current={inPlayground ? 'page' : undefined}>
             Playground
           </Link>

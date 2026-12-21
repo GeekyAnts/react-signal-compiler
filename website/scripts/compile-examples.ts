@@ -24,8 +24,9 @@ const examplesDir = join(root, 'examples');
 const out = join(root, 'generated');
 const outExamples = join(out, 'examples');
 
-type Variant = 'rc' | 'signals';
-const VARIANTS: Variant[] = ['rc', 'signals'];
+/** Plain React (no compiler), React Compiler alone, and React Signal Compiler in front of it. */
+type Variant = 'react' | 'rc' | 'signals';
+const VARIANTS: Variant[] = ['react', 'rc', 'signals'];
 
 /** rendered('Name') at the top of every component, imported from ./track. */
 function countRenders({ types: t }: { types: any }) {
@@ -127,7 +128,7 @@ for (const name of names) {
   const source = readFileSync(file, 'utf8');
   const count = !/from ['"]\.\/track['"]/.test(source);
   for (const variant of VARIANTS) {
-    const { code } = await compile(source, file, { signals: variant === 'signals', rc: true, count });
+    const { code } = await compile(source, file, { signals: variant === 'signals', rc: variant !== 'react', count });
     writeFileSync(join(outExamples, `${name}.${variant}.js`), relink(code, name, variant));
     writeFileSync(join(outExamples, `track.${name}.${variant}.js`), trackJs);
   }
@@ -144,7 +145,7 @@ for (const name of names) {
   };
   const load = (v: Variant) =>
     `() => Promise.all([import('./examples/${name}.${v}.js'), import('./examples/track.${name}.${v}.js')]) as Promise<[ExampleModule, TrackModule]>`;
-  loaders.push(`  ${JSON.stringify(name)}: { rc: ${load('rc')}, signals: ${load('signals')} },`);
+  loaders.push(`  ${JSON.stringify(name)}: { react: ${load('react')}, rc: ${load('rc')}, signals: ${load('signals')} },`);
 }
 
 writeFileSync(join(out, 'examples.json'), JSON.stringify(data));
@@ -160,9 +161,12 @@ export type TrackModule = {
   resetCounts(): void;
   onRender(listener: () => void): () => void;
 };
+/** The builds shown side by side. */
 export type Variant = 'rc' | 'signals';
+/** Every build: plain React is only mounted, hidden, for timed tests. */
+export type BuildName = 'react' | Variant;
 
-export const loaders: Record<string, Record<Variant, () => Promise<[ExampleModule, TrackModule]>>> = {
+export const loaders: Record<string, Record<BuildName, () => Promise<[ExampleModule, TrackModule]>>> = {
 ${loaders.join('\n')}
 };
 `,

@@ -6,7 +6,16 @@ import type { Step } from '@/lib/examples';
 import { pauseHighlights } from '@/lib/highlights';
 import { Pane } from './DemoPanes';
 import { HighlightToggle, useHighlights } from './RenderHighlights';
-import { VARIANTS, fmtMs, stepOnce, timedStep, useExample, type Variant } from './run';
+import { VARIANTS, fmtInt, fmtMs, mountHidden, stepOnce, timedBatch, timedStep, useExample, type Build, type Variant } from './run';
+
+type Timed = 'react' | Variant;
+
+/** "2.10× less" or "1.30× more": JavaScript of the baseline over ours. */
+function compare(base: number, ours: number): [string, string] {
+  const x = base / ours;
+  const text = x >= 1 ? `${x.toFixed(2)}× less` : `${(1 / x).toFixed(2)}× more`;
+  return [text, x >= 1.1 ? 'win' : x <= 0.9 ? 'loss' : ''];
+}
 
 const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 500 }) : setTimeout(r, 50)));
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -20,7 +29,7 @@ export function ExampleRunner({ name, step }: { name: string; step: Step }) {
   const [ms, setMs] = useState<Record<Variant, number | null>>({ rc: null, signals: null });
   const [streaming, setStreaming] = useState(false);
   const [running, setRunning] = useState(false);
-  const [result, setResult] = useState<Record<Variant, number> | null>(null);
+  const [result, setResult] = useState<(Record<Timed, number> & { n: number }) | null>(null);
   // With highlights on, streaming is for watching; with them off, it also times each update.
   const [highlighting] = useHighlights();
 
@@ -55,27 +64,47 @@ export function ExampleRunner({ name, step }: { name: string; step: Step }) {
     setResult(null);
     // Let the re-render counters take their starting point first, and keep
     // highlighting out of the measurement.
+    // Plain React (no compiler) runs in a hidden copy, as wide as a pane.
+    const plain = await mountHidden(name, els.current.rc?.clientWidth ?? 480);
     await new Promise((r) => setTimeout(r, 200));
     await idle();
     pauseHighlights(true);
-    const runs: Record<Variant, number[]> = { rc: [], signals: [] };
-    for (let round = 0; round < 5; round++) {
-      for (const v of round % 2 ? (['signals', 'rc'] as Variant[]) : VARIANTS) {
-        const el = els.current[v] ?? null;
-        for (let w = 0; w < 10; w++) timedStep(step, builds[v], el, ticks.current[v]++);
-        let total = 0;
-        for (let k = 0; k < 150; k++) total += timedStep(step, builds[v], el, ticks.current[v]++);
-        runs[v].push(total / 150);
-        await idle();
+    const target: Record<Timed, [Build, HTMLElement | null]> = {
+      react: [plain.build, plain.el],
+      rc: [builds.rc, els.current.rc ?? null],
+      signals: [builds.signals, els.current.signals ?? null],
+    };
+    const tick: Record<Timed, () => number> = { react: (() => { let i = 0; return () => i++; })(), rc: () => ticks.current.rc++, signals: () => ticks.current.signals++ };
+    const order: Timed[] = ['react', 'rc', 'signals'];
+    const runs: Record<Timed, number[]> = { react: [], rc: [], signals: [] };
+    let n = 150;
+    try {
+      // Warm up, then size the rounds so the fastest build runs for at least
+      // 20 ms of each: long enough for a coarse clock. Every build runs the
+      // same number of updates, so the two panes end in the same state.
+      for (const v of order) timedBatch(step, target[v][0], target[v][1], tick[v], 30);
+      let fastest = Infinity;
+      for (const v of order) fastest = Math.min(fastest, timedBatch(step, target[v][0], target[v][1], tick[v], 100));
+      n = Math.min(5000, Math.max(150, Math.ceil(20 / Math.max(fastest, 0.004))));
+      for (let round = 0; round < 6; round++) {
+        // Rotate the order each round, so no build always goes first.
+        for (const v of [...order.slice(round % 3), ...order.slice(0, round % 3)]) {
+          const [build, el] = target[v];
+          runs[v].push(timedBatch(step, build, el, tick[v], n));
+          await idle();
+        }
       }
+    } finally {
+      pauseHighlights(false);
+      plain.unmount();
     }
-    pauseHighlights(false);
     // Interference (garbage collection, the browser's own work) only ever adds time: keep each build's best round.
-    setResult({ rc: Math.min(...runs.rc), signals: Math.min(...runs.signals) });
+    setResult({ react: Math.min(...runs.react), rc: Math.min(...runs.rc), signals: Math.min(...runs.signals), n });
     setRunning(false);
   };
 
-  const ratio = result ? result.rc / result.signals : 1;
+  const [vsRc, vsRcClass] = result ? compare(result.rc, result.signals) : ['', ''];
+  const [vsReact, vsReactClass] = result ? compare(result.react, result.signals) : ['', ''];
   return (
     <section className="runner" aria-label="Both builds, running">
       <div className="stage-bar">
@@ -100,13 +129,20 @@ export function ExampleRunner({ name, step }: { name: string; step: Step }) {
       </div>
       {result && (
         <div className="result">
-          <b className={ratio >= 1.1 ? 'win' : ratio <= 0.9 ? 'loss' : ''}>
-            {ratio >= 1 ? `${ratio.toFixed(2)}× less JavaScript per update` : `${(1 / ratio).toFixed(2)}× more JavaScript per update`}
-          </b>
+          <div className="result-figures">
+            <div>
+              <b className={vsRcClass}>{vsRc} JavaScript per update</b>
+              <small>than React Compiler alone ({fmtMs(result.rc)} → {fmtMs(result.signals)})</small>
+            </div>
+            <div>
+              <b className={vsReactClass}>{vsReact}</b>
+              <small>than plain React ({fmtMs(result.react)} → {fmtMs(result.signals)})</small>
+            </div>
+          </div>
           <span>
-            {fmtMs(result.rc)} with React Compiler alone, {fmtMs(result.signals)} with React Signal Compiler. Best of five rounds of
-            150 updates in your browser, each finished synchronously: script and DOM writes, no layout or paint. Highlights pause
-            while timing.
+            Best of six rounds of {fmtInt(result.n)} updates per build in your browser, each finished synchronously: script and DOM
+            writes, no layout or paint. Plain React, with no compiler, runs in a hidden copy while timing. Highlights pause while
+            timing.
           </span>
         </div>
       )}

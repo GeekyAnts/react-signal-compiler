@@ -40,6 +40,32 @@ cd react-signal-compiler
 pnpm install
 pnpm test`;
 
+/** "4.9× less", "1.5× more" or "same": JavaScript of the baseline over ours. */
+function verdict(x: number): [string, string] {
+  if (x >= 1.1) return [`${x.toFixed(1)}× less`, 'verdict win'];
+  if (x <= 0.9) return [`${(1 / x).toFixed(1)}× more`, 'verdict loss'];
+  return ['same', 'verdict'];
+}
+
+const ROADMAP: [string, string, [string, string][]][] = [
+  ['Built', 'done', [
+    ['useState to DOM bindings', 'Text, attributes and styles written directly; handlers read a snapshot.'],
+    ['Derived values', 'Consts computed from state, and useMemo, become computed signals.'],
+    ['Signal props', 'Compiled children receive signals, checked per prop at run time, across modules.'],
+    ['Keyed lists', 'A keyed map() becomes a list whose rows get their item as a signal.'],
+  ]],
+  ['Next', 'next', [
+    ['Context', 'Theme and selection reach compiled leaves without re-rendering providers.'],
+    ['State-management libraries', 'Values selected from Redux, Zustand, Jotai and other stores feed bindings, so a store update writes the DOM without a render.'],
+    ['useReducer and effects', 'Reducer state as signals, effect dependencies, custom hooks across modules.'],
+  ]],
+  ['Later', 'later', [
+    ['Cheaper creation', 'One effect per component instead of one per binding, lazier subscriptions.'],
+    ['Transitions', 'Route bound updates through startTransition when it is used.'],
+    ['Tooling', 'ESLint rules, shadow verification, and a real application compiled whole.'],
+  ]],
+];
+
 const LIMITS: [string, string][] = [
   ['Structure is still React’s', 'Adding, removing and moving elements goes through reconciliation, as it does today.'],
   ['Creating UI costs more', 'A new row pays for React’s elements and for its own bindings.'],
@@ -184,38 +210,51 @@ export default function Home() {
 
       <section className="section" id="benchmarks">
         <div className="wrap">
-          <Head title="Measured against React Compiler">
-            The same apps, built with React 19.3 and React Compiler 1.0, with and without {NAME}. JavaScript per update, median of{' '}
-            {bench.rounds} runs in Chromium. Faster where an update touches little of the page; slower where the page is being built.
+          <Head title="Measured against React and React Compiler">
+            The same apps, built three ways with React 19.3: plain React, React Compiler 1.0, and React Compiler with {NAME} in
+            front. JavaScript per update, median of {bench.rounds} runs in Chromium. Faster where an update touches little of the
+            page; slower where the page is being built.
           </Head>
           <div className="bench">
+            <div className="bench-row bench-head" aria-hidden="true">
+              <span />
+              <span />
+              <span className="verdict">vs React</span>
+              <span className="verdict">vs React Compiler</span>
+            </div>
             {BENCH.map(([key, label]) => {
               const s = bench.suites.find((x) => x.name === key);
               if (!s) return null;
+              const react = s.variants.react.jsMs;
               const rc = s.variants['react-compiler'].jsMs;
               const sig = s.variants['signals+react-compiler'].jsMs;
-              const max = Math.max(rc, sig) * 1.18;
-              const x = s.jsSpeedup;
-              const verdict = x >= 1.1 ? `${x.toFixed(1)}× less` : x <= 0.9 ? `${(1 / x).toFixed(1)}× more` : 'same';
+              const max = Math.max(react, rc, sig) * 1.18;
+              const [vsReact, vsReactClass] = verdict(react / sig);
+              const [vsRc, vsRcClass] = verdict(rc / sig);
               return (
                 <div className="bench-row" key={key}>
                   <span className="what">{label}</span>
                   <div className="bars">
-                    <div className="bar" style={{ width: `${(rc / max) * 100}%` }}><span>{rc.toFixed(2)} ms</span></div>
-                    <div className="bar ours" style={{ width: `${(sig / max) * 100}%` }}><span>{sig.toFixed(2)} ms</span></div>
+                    <div className="bar plain" style={{ width: `${(react / max) * 100}%` }} title="React"><span>{react.toFixed(2)} ms</span></div>
+                    <div className="bar" style={{ width: `${(rc / max) * 100}%` }} title="React Compiler"><span>{rc.toFixed(2)} ms</span></div>
+                    <div className="bar ours" style={{ width: `${(sig / max) * 100}%` }} title={`React Compiler + ${NAME}`}><span>{sig.toFixed(2)} ms</span></div>
                   </div>
-                  <span className={x >= 1.1 ? 'verdict win' : x <= 0.9 ? 'verdict loss' : 'verdict'}>{verdict}</span>
+                  <span className={vsReactClass}>{vsReact}</span>
+                  <span className={vsRcClass}>{vsRc}</span>
                 </div>
               );
             })}
           </div>
           <div className="bench-key">
+            <span><i className="plain" />React</span>
             <span><i />React Compiler</span>
             <span><i className="ours" />React Compiler + {NAME}</span>
           </div>
           <p className="bench-note">
-            New rows pay for React’s elements and for their own bindings, so creating UI costs more. Layout and paint are the same
-            in every build and often take most of a frame. <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a>
+            Plain React is the same source with no compiler; the list’s rows use memo, as a tuned app would. React Compiler alone
+            helps most on the large component. New rows pay for React’s elements and for their own bindings, so creating UI costs
+            more. Layout and paint are the same in every build and often take most of a frame.{' '}
+            <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a>
           </p>
         </div>
       </section>
@@ -256,6 +295,30 @@ export default function Home() {
           <p className="bench-note">
             <a href={`${REPO}#what-it-cannot-do`}>Everything it can’t do, and every known difference from React</a>
           </p>
+        </div>
+      </section>
+
+      <section className="section" id="roadmap">
+        <div className="wrap">
+          <Head title="Roadmap">
+            What is built, and what comes next. Each step keeps the same rule: take over a read only where the result is provably
+            the same as React’s, and leave everything else to React.
+          </Head>
+          <div className="roadmap">
+            {ROADMAP.map(([stage, kind, items]) => (
+              <div key={stage}>
+                <h3><i className={kind} />{stage}</h3>
+                <ul>
+                  {items.map(([t, d]) => (
+                    <li key={t}>
+                      <b>{t}</b>
+                      <span>{d}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

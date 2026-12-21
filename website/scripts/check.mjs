@@ -68,11 +68,13 @@ for (const [href, title] of links) {
   await page.waitForTimeout(300);
   await page.click('button:has-text("Timed test")');
   await page.waitForSelector('.result', { timeout: 30000 });
-  const result = (await page.locator('.result b').textContent()).replace(' per update', '');
+  const [vsRc, vsReact] = (await page.locator('.result b').allTextContents()).map((t) => t.replace(' JavaScript per update', ''));
   const counts = await page.locator('.runner-panes .pane-head button.metric b').allTextContents();
   const same = await page.locator('.runner-panes .pane-body').evaluateAll((els) => els[0].innerHTML === els[1].innerHTML);
   const active = await page.locator('.sidebar a.active').evaluate((a) => a.lastChild.textContent);
-  console.log(`  ${title.padEnd(16)} ${result.padEnd(28)} re-renders ${counts.join(' vs ').padEnd(14)} panes ${same ? 'identical' : 'DIFFER'}${active === title ? '' : ' (sidebar not active!)'}`);
+  // The hidden plain React copy must be gone once the test is over.
+  const leftover = await page.locator('body > div[aria-hidden="true"]').count();
+  console.log(`  ${title.padEnd(16)} vs RC ${vsRc.padEnd(12)} vs React ${vsReact.padEnd(12)} re-renders ${counts.join(' vs ').padEnd(14)} panes ${same ? 'identical' : 'DIFFER'}${active === title ? '' : ' (sidebar not active!)'}${leftover ? ' (hidden copy left behind!)' : ''}`);
 }
 if (shots) await page.screenshot({ path: new URL('../shot-example.png', import.meta.url).pathname, fullPage: true });
 

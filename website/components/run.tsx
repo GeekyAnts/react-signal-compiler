@@ -50,6 +50,29 @@ export function MountApp({ build, onElement }: { build: Build; onElement?: (el: 
   return <div ref={ref} />;
 }
 
+/**
+ * Mount an example's plain React build (no compiler) out of sight, for a timed
+ * test to compare against. Returns its element, its build and an unmount.
+ */
+export async function mountHidden(name: string, width: number): Promise<{ el: HTMLElement; build: Build; unmount: () => void }> {
+  const [module, track] = await loaders[name]!.react();
+  const el = document.createElement('div');
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText = `position: fixed; left: -100000px; top: 0; width: ${width}px; visibility: hidden; pointer-events: none;`;
+  document.body.appendChild(el);
+  const App = (module.default ?? module.App) as ComponentType;
+  const root = createRoot(el);
+  flushSync(() => root.render(<App />));
+  return {
+    el,
+    build: { module, track },
+    unmount: () => {
+      root.unmount();
+      el.remove();
+    },
+  };
+}
+
 /** One interaction: the example's driver, or a DOM event on its pane. */
 export function stepOnce(step: Step, build: Build, el: HTMLElement | null, i: number): void {
   if (step === 'driver') build.module.driver?.step?.(i);
@@ -64,6 +87,23 @@ export function timedStep(step: Step, build: Build, el: HTMLElement | null, i: n
     flushSignals();
   });
   return performance.now() - t0;
+}
+
+/**
+ * `n` interactions, each forced to finish synchronously, timed as one batch;
+ * returns milliseconds per interaction. Timing the batch rather than each
+ * step matters: pages that are not cross-origin isolated get a clock rounded
+ * to about 100 µs, coarser than many single updates.
+ */
+export function timedBatch(step: Step, build: Build, el: HTMLElement | null, next: () => number, n: number): number {
+  const t0 = performance.now();
+  for (let k = 0; k < n; k++) {
+    flushSync(() => {
+      stepOnce(step, build, el, next());
+      flushSignals();
+    });
+  }
+  return (performance.now() - t0) / n;
 }
 
 /** Re-renders since the example appeared (its first render excluded). */
@@ -97,4 +137,5 @@ export function useRerenders(build: Build | undefined): [number, () => void] {
 }
 
 export const fmtInt = (n: number) => n.toLocaleString('en-US');
-export const fmtMs = (ms: number | null) => (ms == null ? '–' : ms < 1 ? `${Math.round(ms * 1000)} µs` : `${ms.toFixed(2)} ms`);
+export const fmtMs = (ms: number | null) =>
+  ms == null ? '–' : ms < 0.01 ? `${(ms * 1000).toFixed(1)} µs` : ms < 1 ? `${Math.round(ms * 1000)} µs` : `${ms.toFixed(2)} ms`;

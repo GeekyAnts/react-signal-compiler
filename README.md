@@ -14,28 +14,29 @@ This is the implementation of [SPEC.md](SPEC.md) (draft v0.1): milestones **M0**
 | M3 props and context | Signal props done (per prop, checked at runtime across modules); context not started |
 | M4 keyed lists | Done: `$For`, row components, props factories |
 | M5 tooling | Not started |
+| State-management libraries | Not started (on the roadmap): Redux, Zustand, Jotai and other stores re-render as usual today |
 
 **Correctness.** 273 tests. The main gate is differential: 21 fixture apps are compiled five ways (plain, signals, React Compiler, signals + React Compiler, signals with handler batching), driven through the same interaction script, and the DOM must match plain React after every step, with and without StrictMode, and after server rendering and hydration. SSR output must match byte for byte. React Compiler must optimize the signal compiler's output exactly as it optimizes the original (§15), and must compile every row component the compiler creates. Further tests check that typing in the middle of a controlled input keeps the caret, that errors thrown by bound expressions reach error boundaries, and that bound DOM and React-rendered DOM commit in the same task. Attribute and style writes are checked against React DOM itself in over 11,000 parity cases.
 
-**Performance** (React 19.3 + React Compiler 1.0 vs the same plus this compiler; production builds; Chromium headless; median of 5; JS from a main-thread trace):
+**Performance** (React 19.3 three ways: plain React, React Compiler 1.0, and React Compiler with this compiler in front; production builds; Chromium headless; median of 5; JS from a main-thread trace). The plain React build is the same source with no compiler; the list suite wraps its rows in `memo` by hand, as a tuned React app would, so plain React and React Compiler render the same components:
 
-| Suite | JS per update, RC → RC + signals | | Component renders per update |
-|---|---|---|---|
-| Select a row (1,000 rows) | 0.64 → 0.13 ms | **4.9× less** | 3 → 0 |
-| Large component, small dynamic parts | 0.28 → 0.17 ms | **1.7× less** | 1 → 0 |
-| Drag a card among 300 | 0.52 → 0.27 ms | **1.9× less** | 1 → 0 |
-| Type into a 200-field form | 0.36 → 0.23 ms | **1.5× less** | 1 → 0 |
-| Update every 10th of 1,000 rows | 0.55 → 0.38 ms | **1.4× less** | 101 → 0 |
-| Ticker table, 2,500 cells | 2.30 → 1.59 ms | **1.4× less** | 984 → 0 |
-| Swap two of 1,000 rows | 2.92 → 2.93 ms | same | 1 → 0 |
-| Update rows, parent not compiled | 0.53 → 0.81 ms | **1.5× more** | 101 → 101 |
-| Replace all 1,000 rows | 4.96 → 7.39 ms | **1.5× more** | 1,001 → 1,000 |
+| Suite | JS per update: React · RC · RC + signals | vs React | vs React Compiler | Component renders per update |
+|---|---|---|---|---|
+| Select a row (1,000 rows) | 0.72 · 0.64 · 0.13 ms | **5.5× less** | **4.9× less** | 3 → 0 |
+| Large component, small dynamic parts | 0.60 · 0.28 · 0.17 ms | **3.6× less** | **1.7× less** | 1 → 0 |
+| Drag a card among 300 | 0.45 · 0.52 · 0.27 ms | **1.7× less** | **1.9× less** | 1 → 0 |
+| Type into a 200-field form | 0.34 · 0.36 · 0.23 ms | **1.4× less** | **1.5× less** | 1 → 0 |
+| Update every 10th of 1,000 rows | 0.58 · 0.55 · 0.38 ms | **1.5× less** | **1.4× less** | 101 → 0 |
+| Ticker table, 2,500 cells | 2.09 · 2.30 · 1.59 ms | **1.3× less** | **1.4× less** | 984 → 0 |
+| Swap two of 1,000 rows | 2.97 · 2.92 · 2.93 ms | same | same | 1 → 0 |
+| Update rows, parent not compiled | 0.56 · 0.53 · 0.81 ms | **1.4× more** | **1.5× more** | 101 → 101 |
+| Replace all 1,000 rows | 4.77 · 4.96 · 7.39 ms | **1.5× more** | **1.5× more** | 1,001 → 1,000 |
 
-With the CPU slowed 4× (closer to a mid-range phone): 8.0× less JS selecting a row, 2.2× on the dashboard, 2.4× on drag, 1.9× on the form, 1.3× on the ticker, 1.2× updating rows, the same swapping, 1.6× more under an uncompiled parent and 1.4× more replacing all rows. The DOM after every run was identical in all three builds. Results live in `bench/results/`.
+Against plain React, the same pattern holds: up to 5.5× less JS (selecting a row) and 3.6× on the dashboard, where React Compiler alone already halves plain React's time; creating rows and rows under an uncompiled parent cost about 1.4–1.5× more. With the CPU slowed 4× (closer to a mid-range phone), against React Compiler: 8.0× less JS selecting a row, 2.2× on the dashboard, 2.4× on drag, 1.9× on the form, 1.3× on the ticker, 1.2× updating rows, the same swapping, 1.6× more under an uncompiled parent and 1.4× more replacing all rows. The DOM after every run was identical in all three builds. Results live in `bench/results/`.
 
 Where it wins: updates that touch little of what is on screen (a selection, a few edited items, a clock in a big component, one field of a big form), because React Compiler still runs components and compares props for them. Where it loses: creating rows, which pay for React's elements and for their bindings, and compiled children re-rendered by an uncompiled parent, which re-check their bindings. Moving rows costs the same. In the list and ticker suites layout dominates the frame, so total main-thread time barely moves. Runtime size is 10.0 KB gzipped (spec target: 6 KB; the attribute tables copied from React DOM are most of it).
 
-**Website:** [geekyants.github.io/react-signal-compiler](https://geekyants.github.io/react-signal-compiler/): what it is, live side-by-side demos, the benchmarks, setup and limits. The [playground](https://geekyants.github.io/react-signal-compiler/playground/) runs ten examples compiled both ways with re-render counts and an in-browser timing test, shows what the compiler decided and emitted for each, and compiles your own component. It is a Next.js app in `website/`, exported as static HTML by `.github/workflows/pages.yml` on every push to `main`.
+**Website:** [geekyants.github.io/react-signal-compiler](https://geekyants.github.io/react-signal-compiler/): what it is, live side-by-side demos, the benchmarks, setup and limits. The [playground](https://geekyants.github.io/react-signal-compiler/playground/) runs ten examples compiled both ways with re-render counts and an in-browser timing test (which also times a hidden plain React build, with no compiler), shows what the compiler decided and emitted for each, and compiles your own component. It is a Next.js app in `website/`, exported as static HTML by `.github/workflows/pages.yml` on every push to `main`.
 
 ## What it cannot do
 
@@ -146,6 +147,7 @@ D1–D4 from the spec apply (async callbacks read the latest value; callbacks pa
 ## Next steps
 
 - Context (§9.2), so theme and selection stores reach compiled leaves without re-rendering providers.
+- State-management libraries: let a value selected from a store (Redux `useSelector`, Zustand and Jotai hooks, other `useSyncExternalStore` stores) feed bindings the way a signal does, so a store update writes the DOM without re-rendering. These stores already notify subscribers, so the likely shape is an adapter per library that the compiler recognizes, falling back to normal rendering for anything it cannot prove. The `stores` fixture is the starting point.
 - Effect dependencies (§8.6), `useReducer`, custom hooks across modules.
 - Cheaper creation: one effect per component instead of one per binding, lazier subscriptions.
 - A real application compiled whole, to see whether its screens are update-heavy or mount-heavy.
