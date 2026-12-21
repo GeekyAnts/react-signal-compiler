@@ -1,4 +1,5 @@
-# Build the project page (site/) and deploy it to GitHub Pages.
+# Build the landing page (www/) and the playground (site/, served at
+# /playground/) and deploy them to GitHub Pages.
 name: Pages
 
 on:
@@ -27,10 +28,16 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
+      - run: node --experimental-strip-types www/build.ts
       - run: node --experimental-strip-types site/build.ts
+      - name: Assemble
+        run: |
+          mkdir -p _site/playground
+          cp -r www/dist/. _site/
+          cp -r site/dist/. _site/playground/
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: site/dist
+          path: _site
 
   deploy:
     needs: build

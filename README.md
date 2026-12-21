@@ -35,7 +35,7 @@ With the CPU slowed 4× (closer to a mid-range phone): 8.0× less JS selecting a
 
 Where it wins: updates that touch little of what is on screen (a selection, a few edited items, a clock in a big component, one field of a big form), because React Compiler still runs components and compares props for them. Where it loses: creating rows, which pay for React's elements and for their bindings, and compiled children re-rendered by an uncompiled parent, which re-check their bindings. Moving rows costs the same. In the list and ticker suites layout dominates the frame, so total main-thread time barely moves. Runtime size is 10.0 KB gzipped (spec target: 6 KB; the attribute tables copied from React DOM are most of it).
 
-**Project page:** [geekyants.github.io/react-signal-compiler](https://geekyants.github.io/react-signal-compiler/): why and how (with diagrams), getting started, a live playground (side-by-side render counts, an in-browser timing test, and an editor that compiles your own component), the benchmarks, the API, the gotchas and what it cannot do. It is built from `site/` by `.github/workflows/pages.yml` on every push to `main`.
+**Website:** [geekyants.github.io/react-signal-compiler](https://geekyants.github.io/react-signal-compiler/): what it is, live side-by-side demos, the benchmarks, setup and limits (built from `www/`). The [playground](https://geekyants.github.io/react-signal-compiler/playground/) has seven example apps compiled both ways, an in-browser timing test, an editor for your own component, and every gotcha (built from `site/`). Both deploy from `.github/workflows/pages.yml` on every push to `main`.
 
 ## What it cannot do
 
@@ -64,7 +64,8 @@ packages/
   vite/       @rsc/vite      Vite plugin running the compiler (and React Compiler)
 tests/        differential, hydration, SSR, interop, scheduling, controlled-input and error-boundary tests, 21 fixture apps
 bench/        browser benchmark: 10 suites, 3 builds, Playwright + Chrome tracing; bench/profile.ts for CPU profiles
-site/         the project page with the live playground (8 example apps compiled both ways)
+www/          the landing page (two live demos compiled both ways)
+site/         the playground: 8 example apps compiled both ways, timing test, editor, gotchas
 examples/     a standalone Vite app using @rsc/vite
 ```
 
@@ -75,7 +76,9 @@ pnpm install
 pnpm test                                             # all tests
 node --experimental-strip-types bench/run.ts          # build and benchmark (add --throttle 4, --suite list-select, --rounds 3)
 node --experimental-strip-types bench/profile.ts list-replace   # top functions by self time (BENCH_MINIFY=0 for names)
-node --experimental-strip-types site/build.ts         # build the site into site/dist
+node --experimental-strip-types www/build.ts          # build the landing page into www/dist
+node www/check.mjs --shots                            # drive it in Chromium: errors, demo render counts, screenshots
+node --experimental-strip-types site/build.ts         # build the playground into site/dist
 node site/check-page.mjs && node site/check-editor.mjs # drive the built site in Chromium
 node site/check-errors.mjs                            # print the built page's console errors
 node site/shot-sections.mjs results limits            # screenshot sections into site/shot-*.png

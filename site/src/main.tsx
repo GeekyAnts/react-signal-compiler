@@ -597,6 +597,7 @@ function App() {
       <nav className="top">
         <div className="wrap">
           <strong>Signal compiler for React</strong>
+          {typeof location !== 'undefined' && location.pathname.includes('/playground/') && <a href="../">← Home</a>}
           <a href="#why">Why</a>
           <a href="#start">Get started</a>
           <a href="#how">How it works</a>

@@ -6,3 +6,5 @@ coverage
 examples/*/dist
 examples/*/dist-rc
 site/shot-*.png
+www/shot-*.png
+_site
