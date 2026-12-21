@@ -15,7 +15,7 @@ const trackers: Record<Variant, TrackModule> = {
   signals: Object.values(import.meta.glob<TrackModule>('./demos/track.ts', { query: { variant: 'signals' }, eager: true }))[0]!,
 };
 
-const LABEL: Record<Variant, string> = { rc: 'React Compiler', signals: 'React Compiler + Signal Compiler' };
+const LABEL: Record<Variant, string> = { rc: 'React Compiler', signals: 'React Compiler + React Signal Compiler' };
 
 /** Re-renders of this variant's components since the demo appeared (mount renders excluded). */
 function useRenderCount(variant: Variant, name: string): [number, () => void] {

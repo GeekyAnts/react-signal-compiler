@@ -1,4 +1,4 @@
-# react-signal-compiler
+# React Signal Compiler
 
 A Babel plugin, layered under React Compiler, that turns `useState` into signals and keeps components from re-rendering wherever a read can be served another way: written straight to the DOM, passed to a compiled child as a signal, handed to a row of a keyed list, or tracked narrowly. Every other read falls back to normal React. User code does not change.
 

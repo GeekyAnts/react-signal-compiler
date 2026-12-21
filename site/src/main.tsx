@@ -460,7 +460,7 @@ function Playground() {
             [
               ['report', 'What the compiler decided'],
               ['source', 'Source'],
-              ['signals', 'Signal compiler output'],
+              ['signals', 'React Signal Compiler output'],
               ['signalsRc', 'Then React Compiler'],
               ['rc', 'React Compiler alone'],
             ] as const
@@ -490,7 +490,7 @@ function Playground() {
 const PIPES = [
   { name: 'React', steps: ['state changes', 'component runs', 'new elements', 'reconcile', 'commit'], skip: [] as number[], hot: [] as number[] },
   { name: 'React Compiler', steps: ['state changes', 'component runs', 'cached elements', 'reconcile changed parts', 'commit'], skip: [], hot: [] },
-  { name: 'Signal compiler', steps: ['state changes', 'component runs', 'reconcile', 'binding writes the DOM'], skip: [1, 2], hot: [3] },
+  { name: 'React Signal Compiler', steps: ['state changes', 'component runs', 'reconcile', 'binding writes the DOM'], skip: [1, 2], hot: [3] },
 ];
 
 const READS: [string, string, string][] = [
@@ -596,7 +596,7 @@ function App() {
     <>
       <nav className="top">
         <div className="wrap">
-          <strong>Signal compiler for React</strong>
+          <strong>React Signal Compiler</strong>
           {typeof location !== 'undefined' && location.pathname.includes('/playground/') && <a href="../">← Home</a>}
           <a href="#why">Why</a>
           <a href="#start">Get started</a>
@@ -835,10 +835,10 @@ function App() {
       <footer className="site">
         <div className="wrap foot">
           <div>
-            <strong>Signal compiler for React</strong>
+            <strong>React Signal Compiler</strong>
             <p>
               A research prototype built from the project spec with React 19.3, React Compiler 1.0 and Babel 8. This page is
-              compiled with the signal compiler too. Package names (<code>@rsc/*</code>) are placeholders.
+              compiled with React Signal Compiler too. Package names (<code>@rsc/*</code>) are placeholders.
             </p>
           </div>
           <ul>

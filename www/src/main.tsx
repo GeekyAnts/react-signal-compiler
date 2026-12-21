@@ -22,7 +22,7 @@ function Nav() {
       <div className="nav-inner">
         <a href="#top" className="brand">
           <Logo />
-          <span>Signal Compiler</span>
+          <span>React Signal Compiler</span>
         </a>
         <nav>
           <a href="#how">How it works</a>
@@ -40,7 +40,7 @@ function Hero() {
   return (
     <section className="hero" id="top">
       <Logo size={88} />
-      <h1>Signal Compiler</h1>
+      <h1>React Signal Compiler</h1>
       <p className="tagline">Fine-grained updates for the React you already write.</p>
       <p className="intro">
         A build step that turns <code>useState</code> into direct DOM updates wherever that is safe, and leaves everything
@@ -91,7 +91,7 @@ function WriteReact() {
       lead={
         <>
           This is an ordinary component: some state, a value derived from it, an event handler. Drag either slider. With
-          React Compiler alone, the component re-renders on every change. With the signal compiler it renders once, and
+          React Compiler alone, the component re-renders on every change. With React Signal Compiler it renders once, and
           each change writes only the text, the class and the width it affects.
         </>
       }
@@ -120,7 +120,7 @@ function CompilesTo() {
     >
       <div className="compare">
         <CodeBlock title="What you write" code={demos.thermostat.source} />
-        <CodeBlock title="What the signal compiler emits" code={demos.thermostat.compiled} tall />
+        <CodeBlock title="What React Signal Compiler emits" code={demos.thermostat.compiled} tall />
       </div>
       <div className="notes">
         <div>
@@ -228,7 +228,7 @@ function Benchmarks() {
       title="Measured against React Compiler"
       lead={
         <>
-          The same apps, built with React 19.3 and React Compiler 1.0, with and without the signal compiler. JavaScript
+          The same apps, built with React 19.3 and React Compiler 1.0, with and without React Signal Compiler. JavaScript
           time per update, median of {bench.rounds} runs in Chromium. It is faster where an update touches little of the
           page, and slower where the page is being built.
         </>
@@ -258,7 +258,7 @@ function Benchmarks() {
         })}
         <div className="legend">
           <span><i className="rc" /> React Compiler</span>
-          <span><i className="sig" /> React Compiler + Signal Compiler</span>
+          <span><i className="sig" /> React Compiler + React Signal Compiler</span>
         </div>
       </div>
       <p className="small">
@@ -364,7 +364,7 @@ function Footer() {
         <div className="footer-brand">
           <a href="#top" className="brand">
             <Logo />
-            <span>Signal Compiler</span>
+            <span>React Signal Compiler</span>
           </a>
           <p>
             An independent research project by GeekyAnts. It is not affiliated with, sponsored by, or endorsed by Meta or
