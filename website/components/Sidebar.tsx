@@ -6,9 +6,17 @@ import { EXAMPLES } from '@/lib/examples';
 
 export function Sidebar() {
   const path = usePathname().replace(/\/$/, '');
-  // On a phone the list is a row of chips: keep the current one in view.
+  // Keep the current item in view inside the sidebar (a column on desktop, a
+  // row of chips on a phone). Not with scrollIntoView: that scrolls the page
+  // as well, so the playground opened part-way down in short windows.
   useEffect(() => {
-    document.querySelector('.sidebar a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+    const bar = document.querySelector<HTMLElement>('.sidebar');
+    const active = bar?.querySelector<HTMLElement>('a.active');
+    if (!bar || !active) return;
+    const b = bar.getBoundingClientRect();
+    const r = active.getBoundingClientRect();
+    if (r.top < b.top || r.bottom > b.bottom) bar.scrollTop += r.top - b.top - (b.height - r.height) / 2;
+    if (r.left < b.left || r.right > b.right) bar.scrollLeft += r.left - b.left - (b.width - r.width) / 2;
   }, [path]);
   const item = (href: string, title: string, glyph: string) => {
     const active = path === href.replace(/\/$/, '');

@@ -25,7 +25,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+    // data-scroll-behavior: the CSS scrolls smoothly for in-page links; this tells Next.js to jump instantly when it moves
+    // to a new page's top, which a smooth scroll left part-way down.
+    <html lang="en" className={`${sans.variable} ${mono.variable}`} data-scroll-behavior="smooth">
       <body>
         <Nav />
         {children}

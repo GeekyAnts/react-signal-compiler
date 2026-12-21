@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { CodeBlock } from '@/components/CodeBlock';
 import { DemoPanes } from '@/components/DemoPanes';
+import { UpdateDiagram } from '@/components/UpdateDiagram';
 import { highlight } from '@/components/highlight';
 import { bench, examples } from '@/lib/data';
 import { AUTHOR, AUTHOR_URL, NAME, ORG, ORG_URL, REPO } from '@/lib/site';
@@ -113,6 +114,17 @@ export default function Home() {
               title={<><b>Thermostat.tsx</b> &nbsp;Drag a slider in either build, and watch what renders.</>}
               sourceHtml={highlight(thermostat.source)}
             />
+        </div>
+      </section>
+
+      <section className="section" id="compare">
+        <div className="wrap">
+          <Head title="One update, three ways">
+            React re-runs the component that owns the state and every child it renders. React Compiler memoizes, so children whose
+            props did not change are skipped. {NAME} goes one step further: the value becomes a signal, and the one DOM node that
+            shows it is written directly.
+          </Head>
+          <UpdateDiagram />
         </div>
       </section>
 
