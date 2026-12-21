@@ -1,6 +1,6 @@
 'use client';
 // Loading and running an example in both builds.
-import { useEffect, useRef, useState, type ComponentType } from 'react';
+import { startTransition, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { flushSync as flushSignals } from '@react-signal-compiler/react';
@@ -17,10 +17,11 @@ export interface Build {
   track: TrackModule;
 }
 
-/** Both builds of an example, loaded on demand. */
-export function useExample(name: string): Record<Variant, Build> | null {
+/** Both builds of an example, loaded once `name` is given (null: not yet). */
+export function useExample(name: string | null): Record<Variant, Build> | null {
   const [loaded, setLoaded] = useState<Record<Variant, Build> | null>(null);
   useEffect(() => {
+    if (!name) return;
     let live = true;
     setLoaded(null);
     const load = loaders[name]!;
@@ -34,13 +35,23 @@ export function useExample(name: string): Record<Variant, Build> | null {
   return loaded;
 }
 
-/** Mount an example's App in its own React root, so each pane is isolated. */
-export function MountApp({ build, onElement }: { build: Build; onElement?: (el: HTMLElement | null) => void }) {
+/** Calls onReady once everything inside it has mounted (a parent's effect runs after its children's). */
+function $Ready({ onReady, children }: { onReady?: () => void; children: ReactNode }) {
+  useEffect(() => onReady?.(), []);
+  return children;
+}
+
+/**
+ * Mount an example's App in its own React root, so each pane is isolated.
+ * The first render is a transition, so React splits a large example into
+ * short tasks instead of blocking the page while it loads.
+ */
+export function MountApp({ build, onElement, onMounted }: { build: Build; onElement?: (el: HTMLElement | null) => void; onMounted?: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const App = (build.module.default ?? build.module.App) as ComponentType;
     const root = createRoot(ref.current!);
-    root.render(<App />);
+    startTransition(() => root.render(<$Ready onReady={onMounted}><App /></$Ready>));
     onElement?.(ref.current);
     return () => {
       onElement?.(null);
@@ -106,8 +117,11 @@ export function timedBatch(step: Step, build: Build, el: HTMLElement | null, nex
   return (performance.now() - t0) / n;
 }
 
-/** Re-renders since the example appeared (its first render excluded). */
-export function useRerenders(build: Build | undefined): [number, () => void] {
+/**
+ * Re-renders since the example mounted (its first render excluded): call
+ * `mounted` when it has, to start counting.
+ */
+export function useRerenders(build: Build | undefined): [number, () => void, () => void] {
   const [count, setCount] = useState(0);
   const base = useRef<number | null>(null);
   useEffect(() => {
@@ -115,7 +129,6 @@ export function useRerenders(build: Build | undefined): [number, () => void] {
     base.current = null;
     setCount(0);
     let frame = 0;
-    const settle = setTimeout(() => (base.current = build.track.snapshot().total), 150);
     const off = build.track.onRender(() => {
       if (base.current === null || frame) return;
       frame = requestAnimationFrame(() => {
@@ -125,7 +138,6 @@ export function useRerenders(build: Build | undefined): [number, () => void] {
     });
     return () => {
       off();
-      clearTimeout(settle);
       cancelAnimationFrame(frame);
     };
   }, [build]);
@@ -133,7 +145,7 @@ export function useRerenders(build: Build | undefined): [number, () => void] {
     if (build) base.current = build.track.snapshot().total;
     setCount(0);
   };
-  return [count, reset];
+  return [count, reset, reset];
 }
 
 export const fmtInt = (n: number) => n.toLocaleString('en-US');

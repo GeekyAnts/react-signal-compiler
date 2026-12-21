@@ -17,7 +17,7 @@ export function Footer() {
           </p>
         </div>
         <div className="footer-col">
-          <h4>Product</h4>
+          <h2>Product</h2>
           <Link href="/#how">How it works</Link>
           <Link href="/#benchmarks">Benchmarks</Link>
           <Link href="/#start">Get started</Link>
@@ -25,14 +25,14 @@ export function Footer() {
           <Link href="/playground/">Playground</Link>
         </div>
         <div className="footer-col">
-          <h4>Project</h4>
+          <h2>Project</h2>
           <a href={REPO}>GitHub</a>
           <a href={`${REPO}/blob/main/SPEC.md`}>Technical spec</a>
           <a href={`${REPO}/blob/main/RESEARCH.md`}>Prior art</a>
           <a href={`${REPO}#what-it-cannot-do`}>Limits and differences</a>
         </div>
         <div className="footer-col">
-          <h4>People</h4>
+          <h2>People</h2>
           <a href={AUTHOR_URL}>{AUTHOR} on X</a>
           <a href={ORG_URL}>{ORG}</a>
         </div>

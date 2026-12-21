@@ -22,7 +22,23 @@ type Fiber = {
   stateNode: any;
 };
 
-type Entry = { nodes: Node[]; container: Element; label: string; color: string; start: number; write?: boolean };
+type Entry = {
+  nodes: Node[];
+  container: Element;
+  label: string;
+  color: string;
+  start: number;
+  write?: boolean;
+  /** Part of a commit that rendered many components: outline only, no fill. */
+  busy?: boolean;
+  /** Measured once, at the first frame it is drawn, relative to its pane: an outline marks where the render happened. */
+  rel?: { x: number; y: number; w: number; h: number } | null;
+};
+
+/** Above this many components in one commit, outlines lose their fill: dozens of nested fills read as solid shapes. */
+const BUSY = 60;
+/** At most this many labels per pane in a frame, and never overlapping. */
+const MAX_LABELS = 8;
 
 /** Elements React Signal Compiler wrote to without a render. */
 const WRITE = 'hsl(150 70% 55%)';
@@ -121,29 +137,44 @@ const dirty = new Set<Element>();
 /** Something rendered inside `container` (a data-highlight element): look after the commit. */
 export function renderedIn(container: Element | null): void {
   if (!enabled || paused || !container) return;
+  if (!dirty.size) queueMicrotask(collectDirty);
   dirty.add(container);
+}
+
+/**
+ * Read what rendered right after the commit. Components report during
+ * render; React renders and commits an update in one task, so a microtask
+ * queued then runs after the commit, before the next update can replace the
+ * record of which components did work (reading it at the next frame missed
+ * a large commit followed by a small one).
+ */
+function collectDirty(): void {
+  for (const container of dirty) collect(container);
+  dirty.clear();
   schedule();
 }
 
-/** The current HostRoot fiber of every React root inside `container`. */
+/**
+ * The current HostRoot fiber of the React root mounted in `container` or one
+ * of its children (each pane mounts its example's root in a child div).
+ * Object.keys sees React's own expando property; walking every element with
+ * for...in made this slow enough to block the page.
+ */
 function rootsIn(container: Element): Fiber[] {
   const roots: Fiber[] = [];
-  const visit = (el: Element) => {
-    for (const key in el) {
-      if (key.startsWith('__reactContainer$')) {
-        const hostRoot = (el as unknown as Record<string, Fiber>)[key];
-        const current = (hostRoot?.stateNode as { current?: Fiber } | undefined)?.current;
-        if (current) roots.push(current);
-        return;
-      }
-    }
-    for (const child of el.children) visit(child);
-  };
-  visit(container);
+  for (const el of [container, ...container.children]) {
+    const key = Object.keys(el).find((k) => k.startsWith('__reactContainer$'));
+    if (!key) continue;
+    const current = ((el as unknown as Record<string, Fiber>)[key]?.stateNode as { current?: Fiber } | undefined)?.current;
+    if (current) roots.push(current);
+  }
   return roots;
 }
 
 function collect(container: Element): void {
+  // Nothing to draw for a pane that is off screen.
+  const box = container.getBoundingClientRect();
+  if (box.bottom < 0 || box.top > window.innerHeight) return;
   for (const root of rootsIn(container)) if (root.child) onCommit(root.child, container);
 }
 
@@ -159,7 +190,7 @@ function onCommit(first: Fiber, container: Element): void {
     const instance = instanceOf(fiber);
     const times = (instance.times = instance.times.filter((t) => now - t < 1000));
     times.push(now);
-    entries.set(instance, { nodes, container, label: times.length > 1 ? `${label} ×${times.length}` : label, color: heat(times.length), start: now });
+    entries.set(instance, { nodes, container, label: times.length > 1 ? `${label} ×${times.length}` : label, color: heat(times.length), start: now, busy: fibers.length > BUSY });
   }
   schedule();
 }
@@ -209,8 +240,6 @@ function schedule(): void {
 function draw(): void {
   frame = 0;
   if (!canvas) return;
-  for (const container of dirty) collect(container);
-  dirty.clear();
   const dpr = window.devicePixelRatio || 1;
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -224,13 +253,19 @@ function draw(): void {
   const now = performance.now();
   for (const [key, e] of entries) if (now - e.start > DURATION) entries.delete(key);
   ctx.font = '500 11px var(--font-mono), ui-monospace, monospace';
-  // DOM update labels drawn this frame, per pane: a few spaced-out labels
-  // explain the green outlines; one per updated cell would bury the content.
+  // Labels drawn this frame, per pane: a few spaced-out labels explain the
+  // outlines; one per component or per updated cell would bury the content.
   const tags = new Map<Element, { l: number; t: number; r: number; b: number }[]>();
+  const boxes = new Map<Element, DOMRect>();
   for (const e of entries.values()) {
-    const r = rectOf(e.nodes);
-    if (!r) continue;
-    const box = e.container.getBoundingClientRect();
+    let box = boxes.get(e.container);
+    if (!box) boxes.set(e.container, (box = e.container.getBoundingClientRect()));
+    if (e.rel === undefined) {
+      const m = rectOf(e.nodes);
+      e.rel = m && { x: m.left - box.left, y: m.top - box.top, w: m.width, h: m.height };
+    }
+    if (!e.rel) continue;
+    const r = { left: box.left + e.rel.x, top: box.top + e.rel.y, width: e.rel.w, height: e.rel.h };
     const alpha = 1 - (now - e.start) / DURATION;
     ctx.save();
     ctx.beginPath();
@@ -241,7 +276,7 @@ function draw(): void {
     ctx.lineWidth = e.write ? 1 : 1.5;
     ctx.strokeRect(r.left + 0.5, r.top + 0.5, Math.max(0, r.width - 1), Math.max(0, r.height - 1));
     ctx.fillStyle = e.color;
-    if (!e.write) {
+    if (!e.write && !e.busy) {
       ctx.globalAlpha = Math.max(0, alpha) * 0.08;
       ctx.fillRect(r.left, r.top, r.width, r.height);
       ctx.globalAlpha = Math.max(0, alpha);
@@ -249,10 +284,10 @@ function draw(): void {
     const tw = ctx.measureText(e.label).width + 8;
     const ly = r.top - 16 < box.top ? r.top : r.top - 16;
     const tag = { l: r.left, t: ly, r: r.left + tw, b: ly + 16 };
-    const placed = e.write ? (tags.get(e.container) ?? []) : null;
-    const crowded = placed !== null && (placed.length >= 6 || placed.some((o) => tag.l < o.r + 24 && tag.r + 24 > o.l && tag.t < o.b + 32 && tag.b + 32 > o.t));
+    const placed = tags.get(e.container) ?? [];
+    const crowded = placed.length >= MAX_LABELS || placed.some((o) => tag.l < o.r + 24 && tag.r + 24 > o.l && tag.t < o.b + 32 && tag.b + 32 > o.t);
     if (!crowded) {
-      if (placed) tags.set(e.container, [...placed, tag]);
+      tags.set(e.container, [...placed, tag]);
       ctx.fillRect(r.left, ly, tw, 16);
       ctx.fillStyle = '#0b0b0c';
       ctx.fillText(e.label, r.left + 4, ly + 11.5);

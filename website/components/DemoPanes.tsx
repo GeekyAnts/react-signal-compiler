@@ -4,14 +4,26 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Step } from '@/lib/examples';
 import { renderedIn, watchWrites } from '@/lib/highlights';
-import { HighlightToggle } from './RenderHighlights';
+import { FrameStatsLine, RunModePicker, runs, useFrameStats, type RunMode } from './FrameStats';
+import { HighlightToggle, useHighlights } from './RenderHighlights';
 import { MountApp, VARIANTS, fmtInt, stepOnce, useExample, useRerenders, type Build, type Variant } from './run';
 
 export const PANE_LABEL: Record<Variant, string> = { rc: 'React Compiler', signals: 'With React Signal Compiler' };
 
+/**
+ * Whether both builds have mounted. Examples mount as transitions and set up
+ * their drivers in effects, so simulating before then would skip steps in
+ * one build and leave the two panes in different states.
+ */
+export function useBothMounted(builds: unknown): [boolean, (v: Variant) => void] {
+  const [done, setDone] = useState<ReadonlySet<Variant>>(new Set());
+  useEffect(() => setDone(new Set()), [builds]);
+  return [done.size === VARIANTS.length, (v) => setDone((d) => new Set(d).add(v))];
+}
+
 /** One build's pane: a header with its counters, and the running example. */
-export function Pane({ variant, build, onElement, children, scroll }: { variant: Variant; build: Build | undefined; onElement: (el: HTMLElement | null) => void; children?: ReactNode; scroll?: boolean }) {
-  const [count, reset] = useRerenders(build);
+export function Pane({ variant, build, onElement, onMounted, children, scroll }: { variant: Variant; build: Build | undefined; onElement: (el: HTMLElement | null) => void; onMounted?: () => void; children?: ReactNode; scroll?: boolean }) {
+  const [count, reset, mounted] = useRerenders(build);
   const body = useRef<HTMLDivElement>(null);
   // The signal build's DOM writes are highlighted too (no render causes them).
   useEffect(() => (variant === 'signals' ? watchWrites(body.current!) : undefined), [variant]);
@@ -29,7 +41,7 @@ export function Pane({ variant, build, onElement, children, scroll }: { variant:
         </span>
       </div>
       <div ref={body} className={scroll ? 'pane-body scroll' : 'pane-body'} data-highlight="" data-writes={variant === 'signals' ? '' : undefined}>
-        {build ? <MountApp build={build} onElement={onElement} /> : <p className="loading">Loading…</p>}
+        {build ? <MountApp build={build} onElement={onElement} onMounted={() => { mounted(); onMounted?.(); }} /> : <p className="loading">Loading…</p>}
       </div>
     </div>
   );
@@ -45,25 +57,39 @@ export function DemoPanes({ name, step, steps, interval, playLabel, title, sourc
   sourceHtml?: string;
   frame?: 'window' | 'stage';
 }) {
-  const builds = useExample(name);
+  // Load and mount only when the demo comes near the screen: three demos at
+  // once, two of them 1,822 components each, blocked the page while it loaded.
+  const box = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver((entries) => entries.some((e) => e.isIntersecting) && setNear(true), { rootMargin: '400px 0px' });
+    io.observe(box.current!);
+    return () => io.disconnect();
+  }, []);
+  const builds = useExample(near ? name : null);
+  const [ready, mountedOne] = useBothMounted(builds);
   const els = useRef<Partial<Record<Variant, HTMLElement | null>>>({});
   const [playing, setPlaying] = useState(false);
+  const [mode, setMode] = useState<RunMode>('both');
+  const [highlighting] = useHighlights();
+  const stats = useFrameStats(playing, mode);
   useEffect(() => {
     if (!playing || !builds) return;
     let i = 0;
     const id = setInterval(() => {
-      for (const v of VARIANTS) stepOnce(step, builds[v], els.current[v] ?? null, i);
+      for (const v of VARIANTS) if (runs(mode, v)) stepOnce(step, builds[v], els.current[v] ?? null, i);
       if (++i >= steps) setPlaying(false);
     }, interval);
     return () => clearInterval(id);
-  }, [playing, builds]);
+  }, [playing, builds, mode]);
   return (
-    <div className={frame} data-demo={name}>
+    <div ref={box} className={frame} data-demo={name}>
       <div className={frame === 'window' ? 'window-bar' : 'stage-bar'}>
         <span className="title">{title}</span>
         <span className="spacer" />
         <HighlightToggle />
-        <button type="button" className="btn sm" aria-pressed={playing} disabled={!builds} onClick={() => setPlaying(!playing)}>
+        <RunModePicker mode={mode} onChange={setMode} disabled={playing} />
+        <button type="button" className="btn sm" aria-pressed={playing} disabled={!ready} onClick={() => setPlaying(!playing)}>
           {playing ? 'Stop simulating' : playLabel}
         </button>
       </div>
@@ -74,9 +100,10 @@ export function DemoPanes({ name, step, steps, interval, playLabel, title, sourc
           </div>
         )}
         {VARIANTS.map((v) => (
-          <Pane key={v} variant={v} build={builds?.[v]} onElement={(el) => (els.current[v] = el)} />
+          <Pane key={v} variant={v} build={builds?.[v]} onElement={(el) => (els.current[v] = el)} onMounted={() => mountedOne(v)} />
         ))}
       </div>
+      <FrameStatsLine live={stats.live} last={stats.last} mode={mode} highlighting={highlighting} />
     </div>
   );
 }

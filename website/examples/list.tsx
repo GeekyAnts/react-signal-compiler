@@ -4,9 +4,10 @@ import { rendered } from './track';
 export const driver: { step?: (i: number) => void } = {};
 
 type Row = { id: number; label: string };
-let nextId = 1;
 const WORDS = ['amber', 'brisk', 'cobalt', 'dusky', 'eager', 'fern', 'gilded', 'hollow'];
-const make = (n: number): Row[] => Array.from({ length: n }, (_, i) => ({ id: nextId++, label: `${WORDS[i % 8]} row` }));
+const rowsFrom = (start: number, n: number): Row[] => Array.from({ length: n }, (_, i) => ({ id: start + i, label: `${WORDS[i % 8]} row` }));
+// The first rows are 1–200, made in a pure initializer (React may call it more than once); Replace takes the next ids.
+let nextId = 201;
 
 const RowView = memo(function RowView({ row, selected, onSelect }: { row: Row; selected: boolean; onSelect: (id: number) => void }) {
   rendered('Row');
@@ -20,7 +21,7 @@ const RowView = memo(function RowView({ row, selected, onSelect }: { row: Row; s
 
 export function App() {
   rendered('List');
-  const [rows, setRows] = useState<Row[]>(() => make(200));
+  const [rows, setRows] = useState<Row[]>(() => rowsFrom(1, 200));
   const [selected, setSelected] = useState(0);
   useEffect(() => {
     driver.step = (i) => {
@@ -31,7 +32,14 @@ export function App() {
   return (
     <div className="demo-list">
       <div className="row">
-        <button onClick={() => setRows(make(200))}>Replace 200</button>
+        <button
+          onClick={() => {
+            setRows(rowsFrom(nextId, 200));
+            nextId += 200;
+          }}
+        >
+          Replace 200
+        </button>
         <button onClick={() => setRows(rows.slice().reverse())}>Reverse</button>
       </div>
       <table>
