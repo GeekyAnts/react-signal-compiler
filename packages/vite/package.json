@@ -1,5 +1,5 @@
 {
-  "name": "@rsc/vite",
+  "name": "@react-signal-compiler/vite",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@rsc/compiler": "workspace:*"
+    "@react-signal-compiler/compiler": "workspace:*"
   },
   "peerDependencies": {
     "vite": ">=7",

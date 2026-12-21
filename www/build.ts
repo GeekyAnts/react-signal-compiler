@@ -11,7 +11,7 @@ import { transformAsync, type PluginItem } from '@babel/core';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import rscCompiler from '@rsc/compiler';
+import signalCompiler from '@react-signal-compiler/compiler';
 import reactCompiler from 'babel-plugin-react-compiler';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -53,7 +53,7 @@ function trackRenders({ types: t }: { types: any }) {
 async function compile(code: string, file: string, opts: { signals: boolean; rc: boolean; track?: boolean; keepJsx?: boolean }) {
   const plugins: PluginItem[] = [];
   if (opts.track) plugins.push(trackRenders);
-  if (opts.signals) plugins.push([rscCompiler, {}]);
+  if (opts.signals) plugins.push([signalCompiler, {}]);
   if (opts.rc) plugins.push([reactCompiler, { target: '19' }]);
   plugins.push(opts.keepJsx ? '@babel/plugin-syntax-jsx' : ['@babel/plugin-transform-react-jsx', { runtime: 'automatic' }]);
   const result = await transformAsync(code, {
@@ -108,7 +108,7 @@ export async function buildWww(): Promise<void> {
     logLevel: 'warn',
     mode: 'production',
     base: './',
-    resolve: { alias: { '@rsc/core': pkg('core'), '@rsc/dom': pkg('dom'), '@rsc/react': pkg('react') } },
+    resolve: { alias: { '@react-signal-compiler/core': pkg('core'), '@react-signal-compiler/dom': pkg('dom'), '@react-signal-compiler/react': pkg('react') } },
     plugins: [wwwPlugin()],
     build: { outDir: 'dist', emptyOutDir: true, reportCompressedSize: false },
   });

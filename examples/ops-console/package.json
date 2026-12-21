@@ -8,12 +8,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@rsc/react": "workspace:*",
+    "@react-signal-compiler/react": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@rsc/vite": "workspace:*",
+    "@react-signal-compiler/vite": "workspace:*",
     "vite": "^8.4.4"
   }
 }

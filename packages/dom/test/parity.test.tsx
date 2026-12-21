@@ -8,7 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { isBindableProp, setProp, setStyle } from '@rsc/dom';
+import { isBindableProp, setProp, setStyle } from '@react-signal-compiler/dom';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = false;
 

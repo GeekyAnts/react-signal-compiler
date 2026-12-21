@@ -1,5 +1,5 @@
 /**
- * @rsc/react: the hooks and components compiled code calls (SPEC §8).
+ * @react-signal-compiler/react: the hooks and components compiled code calls (SPEC §8).
  *
  * Compiled components keep React in charge of the tree. These helpers only
  * write DOM properties whose vdom value the compiled code keeps equal to the
@@ -36,8 +36,8 @@ import {
   type ReadonlySignal,
   type Signal,
   type Updater,
-} from '@rsc/core';
-import { setProp, setStyle } from '@rsc/dom';
+} from '@react-signal-compiler/core';
+import { setProp, setStyle } from '@react-signal-compiler/dom';
 import { createRoot } from 'react-dom/client';
 import {
   unstable_scheduleCallback as scheduleCallback,
@@ -45,9 +45,9 @@ import {
   unstable_UserBlockingPriority as UserBlockingPriority,
 } from 'scheduler';
 
-export { batch, computed, createSignal, effect, flushSync, is, isSignal, pick, untracked } from '@rsc/core';
-export type { ReadonlySignal, Signal, Updater } from '@rsc/core';
-export { setProp, setStyle, isBindableProp } from '@rsc/dom';
+export { batch, computed, createSignal, effect, flushSync, is, isSignal, pick, untracked } from '@react-signal-compiler/core';
+export type { ReadonlySignal, Signal, Updater } from '@react-signal-compiler/core';
+export { setProp, setStyle, isBindableProp } from '@react-signal-compiler/dom';
 
 // ---------------------------------------------------------------------------
 // Flush timing (§6.4)

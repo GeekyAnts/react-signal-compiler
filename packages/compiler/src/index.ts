@@ -1,5 +1,5 @@
 /**
- * @rsc/compiler: Babel plugin (SPEC §7).
+ * @react-signal-compiler/compiler: Babel plugin (SPEC §7).
  *
  * Runs before babel-plugin-react-compiler and before the JSX transform. All
  * work happens in Program.enter so later plugins see the rewritten code.
@@ -42,7 +42,7 @@ export interface FileReport {
 
 declare module '@babel/core' {
   interface BabelFileMetadata {
-    rsc?: FileReport;
+    signals?: FileReport;
   }
 }
 
@@ -109,7 +109,7 @@ function resolveOptions(opts: Options): ResolvedOptions {
     callbackIdentity: opts.callbackIdentity ?? 'stable',
     batchHandlers: opts.batchHandlers ?? false,
     report: opts.report ?? 'off',
-    runtimeModule: opts.runtimeModule ?? '@rsc/react',
+    runtimeModule: opts.runtimeModule ?? '@react-signal-compiler/react',
   };
 }
 
@@ -123,7 +123,7 @@ export function formatReport(report: FileReport): string {
       }
       if (s.status === 'unread') return `${s.name} → left as useState (never read)`;
       const first = s.reads.find((r) => r.kind === 'deopt') ?? s.reads[0];
-      const why = s.status === 'forced' ? '@rsc-track' : first ? `${first.rule ?? ''} at line ${first.line}: ${first.reason}` : '';
+      const why = s.status === 'forced' ? '@signals-track' : first ? `${first.rule ?? ''} at line ${first.line}: ${first.reason}` : '';
       return `${s.name} → render-tracked (${why})`;
     });
     const label = c.rowOf ? `${c.name} (${c.inlined ? 'row props of' : 'row of'} ${c.rowOf})` : c.name;
@@ -132,29 +132,29 @@ export function formatReport(report: FileReport): string {
   return lines.join('\n');
 }
 
-export default function rscCompiler(api: PluginAPI, rawOptions: Options = {}): PluginObject<PluginPass<Options>> {
+export default function signalCompiler(api: PluginAPI, rawOptions: Options = {}): PluginObject<PluginPass<Options>> {
   const t = api.types as unknown as typeof BabelTypes;
   const options = resolveOptions(rawOptions);
 
   return {
-    name: 'rsc-compiler',
+    name: 'react-signal-compiler',
     visitor: {
       Program: {
         enter(program, state) {
           // The plugin also runs in browsers (the site's editor), where there is no process.
           const env = typeof process !== 'undefined' ? process.env : undefined;
-          if (env?.RSC_DISABLE === '1') return;
+          if (env?.SIGNALS_DISABLE === '1') return;
           const filename = state.filename ?? 'unknown';
           const normalized = filename.replace(/\\/g, '/');
           if (options.include && !options.include.some((re) => re.test(normalized))) return;
           if (options.exclude.some((re) => re.test(normalized))) return;
 
           const report: FileReport = { filename, components: [] };
-          state.file.metadata.rsc = report;
+          state.file.metadata.signals = report;
 
           if (hasDirective(program.node, 'use no signals')) return;
           const firstStatement = program.node.body[0];
-          if (hasComment(firstStatement, '@rsc-skip') && firstStatement?.leadingComments?.[0]?.start === 0) return;
+          if (hasComment(firstStatement, '@signals-skip') && firstStatement?.leadingComments?.[0]?.start === 0) return;
 
           const runtime = new RuntimeImports(program, t);
           const ctx: CompileContext = { t, program, options, runtime, known: new Map() };
@@ -175,7 +175,7 @@ export default function rscCompiler(api: PluginAPI, rawOptions: Options = {}): P
           if (report.components.some((c) => c.changed)) program.scope.crawl();
 
           if (options.report !== 'off' && report.components.length > 0) {
-            const text = `[rsc] ${filename}\n${formatReport(report).replace(/^/gm, '  ')}\n`;
+            const text = `[react-signal-compiler] ${filename}\n${formatReport(report).replace(/^/gm, '  ')}\n`;
             if (typeof process !== 'undefined' && process.stderr) process.stderr.write(text);
             else console.info(text);
           }

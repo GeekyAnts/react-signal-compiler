@@ -271,7 +271,7 @@ function Benchmarks() {
 
 const VITE = `// vite.config.ts
 import { defineConfig } from 'vite';
-import signals from '@rsc/vite';
+import signals from '@react-signal-compiler/vite';
 
 export default defineConfig({
   plugins: [signals({ reactCompiler: true })],

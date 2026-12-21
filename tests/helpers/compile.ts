@@ -1,9 +1,9 @@
 import { transformSync, type PluginItem } from '@babel/core';
-import rsc, { type Options } from '@rsc/compiler';
+import signalCompiler, { type Options } from '@react-signal-compiler/compiler';
 import reactCompiler from 'babel-plugin-react-compiler';
 
 export interface CompileOptions {
-  rsc?: boolean | Options;
+  signals?: boolean | Options;
   reactCompiler?: boolean;
   /** Keep JSX and ESM (for golden snapshots). */
   keepJsx?: boolean;
@@ -13,7 +13,7 @@ export interface CompileOptions {
 
 export function compile(source: string, opts: CompileOptions = {}) {
   const plugins: PluginItem[] = [];
-  if (opts.rsc) plugins.push([rsc, opts.rsc === true ? {} : opts.rsc]);
+  if (opts.signals) plugins.push([signalCompiler, opts.signals === true ? {} : opts.signals]);
   if (opts.reactCompiler) {
     plugins.push([
       reactCompiler,
@@ -37,5 +37,5 @@ export function compile(source: string, opts: CompileOptions = {}) {
     presets: /\.tsx?$/.test(filename) ? ['@babel/preset-typescript'] : [],
     plugins,
   });
-  return { code: result!.code!, report: (result!.metadata as any).rsc };
+  return { code: result!.code!, report: (result!.metadata as any).signals };
 }

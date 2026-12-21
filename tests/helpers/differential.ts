@@ -12,13 +12,13 @@ import * as ReactDOMClient from 'react-dom/client';
 import * as ReactDOMServer from 'react-dom/server';
 import { act } from 'react';
 import { within } from '@testing-library/dom';
-import * as rscReact from '@rsc/react';
+import * as signalRuntime from '@react-signal-compiler/react';
 import { compile } from './compile.ts';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
-export type Variant = 'react' | 'rsc' | 'rc' | 'rsc+rc' | 'rsc+batch';
-export const VARIANTS: Variant[] = ['react', 'rsc', 'rc', 'rsc+rc', 'rsc+batch'];
+export type Variant = 'react' | 'signals' | 'rc' | 'signals+rc' | 'signals+batch';
+export const VARIANTS: Variant[] = ['react', 'signals', 'rc', 'signals+rc', 'signals+batch'];
 
 export interface StepContext {
   ui: ReturnType<typeof within>;
@@ -39,8 +39,8 @@ export interface Loaded {
 export function load(source: string, variant: Variant, filename = 'fixture.tsx'): Loaded {
   const reactCompilerEvents: any[] = [];
   const { code, report } = compile(source, {
-    rsc: variant === 'rsc+batch' ? { batchHandlers: true } : variant === 'rsc' || variant === 'rsc+rc',
-    reactCompiler: variant === 'rc' || variant === 'rsc+rc',
+    signals: variant === 'signals+batch' ? { batchHandlers: true } : variant === 'signals' || variant === 'signals+rc',
+    reactCompiler: variant === 'rc' || variant === 'signals+rc',
     filename,
     onReactCompilerEvent: (e) => reactCompilerEvents.push(e),
   });
@@ -58,7 +58,7 @@ export function load(source: string, variant: Variant, filename = 'fixture.tsx')
     'react/compiler-runtime': compilerRuntime,
     'react-dom': ReactDOM,
     'react-dom/client': ReactDOMClient,
-    '@rsc/react': rscReact,
+    '@react-signal-compiler/react': signalRuntime,
     'test-utils': testUtils,
   };
   const module = { exports: {} as Record<string, any> };

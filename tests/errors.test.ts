@@ -27,7 +27,7 @@ it('binding errors reach error boundaries in every build', async () => {
       });
       html[variant].push(m.html());
     }
-    if (variant.startsWith('rsc')) {
+    if (variant.startsWith('signals')) {
       const report = m.report.components.find((c: any) => c.name === 'Counter');
       expect(report.signals.find((s: any) => s.name === 'n').status).toBe('fine-grained');
     }

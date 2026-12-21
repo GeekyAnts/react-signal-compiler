@@ -57,16 +57,16 @@ Not built yet: context, effect dependencies, `useReducer`, cross-module custom h
 
 ```
 packages/
-  core/       @rsc/core      signals: committed/pending values, batching, computeds, ordered effects, keyed selectors
-  dom/        @rsc/dom       setProp/setStyle copied from React DOM 19, and the bindable-prop allowlist
-  react/      @rsc/react     useSignalState, useBind, useComputed, useTracked, $For, prop helpers, flush scheduling
-  compiler/   @rsc/compiler  the Babel plugin
-  vite/       @rsc/vite      Vite plugin running the compiler (and React Compiler)
+  core/       @react-signal-compiler/core      signals: committed/pending values, batching, computeds, ordered effects, keyed selectors
+  dom/        @react-signal-compiler/dom       setProp/setStyle copied from React DOM 19, and the bindable-prop allowlist
+  react/      @react-signal-compiler/react     useSignalState, useBind, useComputed, useTracked, $For, prop helpers, flush scheduling
+  compiler/   @react-signal-compiler/compiler  the Babel plugin
+  vite/       @react-signal-compiler/vite      Vite plugin running the compiler (and React Compiler)
 tests/        differential, hydration, SSR, interop, scheduling, controlled-input and error-boundary tests, 21 fixture apps
 bench/        browser benchmark: 10 suites, 3 builds, Playwright + Chrome tracing; bench/profile.ts for CPU profiles
 www/          the landing page (two live demos compiled both ways)
 site/         the playground: 8 example apps compiled both ways, timing test, editor, gotchas
-examples/     a standalone Vite app using @rsc/vite
+examples/     a standalone Vite app using @react-signal-compiler/vite
 ```
 
 ## Running
@@ -92,17 +92,17 @@ The benchmark needs Chromium for Playwright: `npx playwright-core install chromi
 
 ```js
 // vite.config.js
-import rsc from '@rsc/vite';
-export default { plugins: [rsc({ signals: true, reactCompiler: true })] };
+import signals from '@react-signal-compiler/vite';
+export default { plugins: [signals({ reactCompiler: true })] };
 ```
 
 or in a Babel config, before React Compiler:
 
 ```js
-plugins: [['@rsc/compiler', { report: 'summary' }], 'babel-plugin-react-compiler']
+plugins: [['@react-signal-compiler/compiler', { report: 'summary' }], 'babel-plugin-react-compiler']
 ```
 
-Escape hatches: `'use no signals'` (file or function), `/* @rsc-skip */` (function), `/* @rsc-track */` (one state variable), `RSC_DISABLE=1` (everything).
+Escape hatches: `'use no signals'` (file or function), `/* @signals-skip */` (function), `/* @signals-track */` (one state variable), `SIGNALS_DISABLE=1` (everything).
 
 ## What happens to a read
 

@@ -10,7 +10,7 @@ import { transformAsync, type PluginItem } from '@babel/core';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import rscCompiler, { formatReport } from '@rsc/compiler';
+import signalCompiler, { formatReport } from '@react-signal-compiler/compiler';
 import reactCompiler from 'babel-plugin-react-compiler';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -20,7 +20,7 @@ const pkg = (name: string) => fileURLToPath(new URL(`../packages/${name}/src/ind
 
 async function compile(code: string, file: string, opts: { signals: boolean; rc: boolean; keepJsx?: boolean }) {
   const plugins: PluginItem[] = [];
-  if (opts.signals) plugins.push([rscCompiler, {}]);
+  if (opts.signals) plugins.push([signalCompiler, {}]);
   if (opts.rc) plugins.push([reactCompiler, { target: '19' }]);
   plugins.push(opts.keepJsx ? '@babel/plugin-syntax-jsx' : ['@babel/plugin-transform-react-jsx', { runtime: 'automatic' }]);
   const result = await transformAsync(code, {
@@ -32,7 +32,7 @@ async function compile(code: string, file: string, opts: { signals: boolean; rc:
     parserOpts: opts.keepJsx ? { plugins: ['typescript', 'jsx'] } : undefined,
     plugins,
   });
-  return { code: result!.code!, report: (result!.metadata as any).rsc };
+  return { code: result!.code!, report: (result!.metadata as any).signals };
 }
 
 const SNIPPETS: Record<string, string> = {
@@ -161,7 +161,7 @@ export async function buildSite(): Promise<void> {
     logLevel: 'warn',
     mode: 'production',
     base: './',
-    resolve: { alias: { '@rsc/core': pkg('core'), '@rsc/dom': pkg('dom'), '@rsc/react': pkg('react') } },
+    resolve: { alias: { '@react-signal-compiler/core': pkg('core'), '@react-signal-compiler/dom': pkg('dom'), '@react-signal-compiler/react': pkg('react') } },
     plugins: [sitePlugin()],
     build: {
       outDir: 'dist',

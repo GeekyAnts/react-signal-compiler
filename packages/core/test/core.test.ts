@@ -10,7 +10,7 @@ import {
   Priority,
   setAfterPaintScheduler,
   untracked,
-} from '@rsc/core';
+} from '@react-signal-compiler/core';
 
 const tick = () => new Promise<void>((r) => queueMicrotask(r));
 

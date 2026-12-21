@@ -41,7 +41,7 @@ afterAll(() => {
 for (const keepItemsInReact of [true, false]) {
 const label = keepItemsInReact ? 'React renders the list' : '$For re-renders from inside the flush';
 it(`a mixed update from a timer commits bound and React DOM in the same task (${label})`, async () => {
-  const { module, report } = load(source(keepItemsInReact), 'rsc', 'sched.jsx');
+  const { module, report } = load(source(keepItemsInReact), 'signals', 'sched.jsx');
   const statuses = Object.fromEntries(report.components[0].signals.map((s: any) => [s.name, s.status]));
   expect(statuses).toEqual({ items: keepItemsInReact ? 'render-tracked' : 'fine-grained', status: 'fine-grained' });
 

@@ -4,16 +4,16 @@
  */
 import { describe, expect, it } from 'vitest';
 import { transformSync } from '@babel/core';
-import rsc, { type Options } from '@rsc/compiler';
+import signalCompiler, { type Options } from '@react-signal-compiler/compiler';
 
 function compile(body: string, opts: Options = {}, header = "import { useState, useEffect, useMemo, useCallback, useRef } from 'react';") {
   const result = transformSync(`${header}\n${body}`, {
     filename: 'golden.jsx',
     babelrc: false,
     configFile: false,
-    plugins: [[rsc, opts], '@babel/plugin-syntax-jsx'],
+    plugins: [[signalCompiler, opts], '@babel/plugin-syntax-jsx'],
   })!;
-  const report = (result.metadata as any).rsc ?? { components: [] };
+  const report = (result.metadata as any).signals ?? { components: [] };
   const statuses: Record<string, string> = {};
   const reads: Record<string, string[]> = {};
   /** Row components lifted out of .map callbacks: reads of their props, by row name. */
@@ -151,9 +151,9 @@ describe('bindable reads', () => {
   it('handles TypeScript casts around style objects', () => {
     const result = transformSync(
       `import { useState } from 'react';\nfunction C() { const [w, setW] = useState<number>(1); return <div style={{ width: w } as React.CSSProperties} />; }`,
-      { filename: 'g.tsx', babelrc: false, configFile: false, presets: ['@babel/preset-typescript'], plugins: [[rsc, {}], '@babel/plugin-syntax-jsx'] },
+      { filename: 'g.tsx', babelrc: false, configFile: false, presets: ['@babel/preset-typescript'], plugins: [[signalCompiler, {}], '@babel/plugin-syntax-jsx'] },
     )!;
-    expect((result.metadata as any).rsc.components[0].signals[0].status).toBe('fine-grained');
+    expect((result.metadata as any).signals.components[0].signals[0].status).toBe('fine-grained');
   });
 });
 
@@ -339,20 +339,20 @@ describe('escape hatches (§13.5)', () => {
     const r = compile(`function C() { 'use no signals'; const [n, setN] = useState(0); return <p>{n}</p>; }`);
     expect(r.code).not.toContain('useSignalState');
   });
-  it('@rsc-skip on a function', () => {
-    expect(compile(`/* @rsc-skip */ ${body}`).code).not.toContain('useSignalState');
+  it('@signals-skip on a function', () => {
+    expect(compile(`/* @signals-skip */ ${body}`).code).not.toContain('useSignalState');
   });
-  it('@rsc-track on a state variable', () => {
-    const r = compile(`function C() { /* @rsc-track */ const [n, setN] = useState(0); return <p>{n}</p>; }`);
+  it('@signals-track on a state variable', () => {
+    const r = compile(`function C() { /* @signals-track */ const [n, setN] = useState(0); return <p>{n}</p>; }`);
     expect(r.statuses.n).toBe('forced');
     expect(r.code).not.toContain('useSignalState');
   });
-  it('RSC_DISABLE=1', () => {
-    process.env.RSC_DISABLE = '1';
+  it('SIGNALS_DISABLE=1', () => {
+    process.env.SIGNALS_DISABLE = '1';
     try {
       expect(compile(body).code).not.toContain('useSignalState');
     } finally {
-      delete process.env.RSC_DISABLE;
+      delete process.env.SIGNALS_DISABLE;
     }
   });
   it('batchHandlers wraps host handlers', () => {

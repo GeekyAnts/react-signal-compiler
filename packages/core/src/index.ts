@@ -1,5 +1,5 @@
 /**
- * @rsc/core: signals with React-compatible snapshot semantics (SPEC §6).
+ * @react-signal-compiler/core: signals with React-compatible snapshot semantics (SPEC §6).
  *
  * Every signal holds a committed value and a queue of pending updates.
  * `set()` only enqueues; reads always return the committed value until a
@@ -265,7 +265,7 @@ export function flushSync(): void {
         pendingSignals = [];
         for (const q of queues) q.length = 0;
         throw new Error(
-          '[rsc] Signal flush did not settle after ' +
+          '[react-signal-compiler] Signal flush did not settle after ' +
             MAX_FLUSH_ITERATIONS +
             ' iterations. An effect is probably writing a signal it depends on.',
         );
@@ -282,7 +282,7 @@ export function flushSync(): void {
     flushing = false;
   }
   if (errors.length === 1) throw errors[0];
-  if (errors.length > 1) throw new AggregateError(errors, '[rsc] Several effects threw during a flush');
+  if (errors.length > 1) throw new AggregateError(errors, '[react-signal-compiler] Several effects threw during a flush');
 }
 
 /**
@@ -440,7 +440,7 @@ class ComputedImpl<T> implements ReadonlySignal<T>, Source, Observer {
 
   _refresh(): void {
     if (this._flags & RUNNING) {
-      throw new Error('[rsc] Cycle detected: a computed reads itself.');
+      throw new Error('[react-signal-compiler] Cycle detected: a computed reads itself.');
     }
     const forced = (this._flags & FORCED) !== 0;
     // Subscribed computeds are told when a source changes; if they weren't,

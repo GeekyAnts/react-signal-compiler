@@ -19,7 +19,7 @@
 import type { NodePath } from '@babel/core';
 import type { Binding } from '@babel/traverse';
 import type * as BabelTypes from '@babel/types';
-import { isBindableProp, isCustomElementTag, TEXT_EXCLUDED_TAGS } from '@rsc/dom';
+import { isBindableProp, isCustomElementTag, TEXT_EXCLUDED_TAGS } from '@react-signal-compiler/dom';
 import type { FoundComponent } from './components.ts';
 import { importedName, isReactNamespace } from './components.ts';
 import { hasComment, hasDirective, type ResolvedOptions, type RuntimeNames } from './utils.ts';
@@ -225,8 +225,8 @@ export function analyzeComponent(ctx: CompileContext, found: FoundComponent, row
   const report: ComponentReport = { name: found.name, line: line(fn).line, changed: false, signals: [] };
   if (row) report.rowOf = row.parent;
 
-  if (hasComment(fn.node, '@rsc-skip') || hasComment(fn.getStatementParent()?.node, '@rsc-skip')) {
-    report.skipped = '@rsc-skip';
+  if (hasComment(fn.node, '@signals-skip') || hasComment(fn.getStatementParent()?.node, '@signals-skip')) {
+    report.skipped = '@signals-skip';
     return { comp: null as never, found, report, sources: [], signalProps: [] };
   }
   let bodyPath = fn.get('body');
@@ -574,7 +574,7 @@ function findState(comp: Component): Source[] {
         declarator: decl,
         call: init,
         binding,
-        forced: hasComment(stmt.node, '@rsc-track') || hasComment(decl.node, '@rsc-track'),
+        forced: hasComment(stmt.node, '@signals-track') || hasComment(decl.node, '@signals-track'),
         reads: [],
         fineGrained: false,
         signalName: '',
@@ -661,7 +661,7 @@ function findDerived(comp: Component): Source[] {
       if (checkBindableExpression(init, comp)) continue;
       const binding = decl.scope.getBinding(id.node.name);
       if (!binding || binding.constantViolations.length > 0) continue;
-      if (hasComment(stmt.node, '@rsc-track')) continue;
+      if (hasComment(stmt.node, '@signals-track')) continue;
       const d: Source = {
         kind: 'derived',
         name: id.node.name,

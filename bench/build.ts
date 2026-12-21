@@ -1,7 +1,7 @@
 /** Build the benchmark once per variant into bench/dist/<variant>. */
 import { build } from 'vite';
 import { fileURLToPath } from 'node:url';
-import rsc from '@rsc/vite';
+import signals from '@react-signal-compiler/vite';
 
 export const VARIANTS = {
   react: { signals: false, reactCompiler: false },
@@ -22,9 +22,9 @@ export async function buildAll(): Promise<void> {
       base: './',
       define: { __VARIANT__: JSON.stringify(variant) },
       resolve: {
-        alias: { '@rsc/core': pkg('core'), '@rsc/dom': pkg('dom'), '@rsc/react': pkg('react') },
+        alias: { '@react-signal-compiler/core': pkg('core'), '@react-signal-compiler/dom': pkg('dom'), '@react-signal-compiler/react': pkg('react') },
       },
-      plugins: [rsc(opts)],
+      plugins: [signals(opts)],
       build: { outDir: `dist/${variant}`, emptyOutDir: true, minify: process.env.BENCH_MINIFY !== '0', reportCompressedSize: false },
     });
     console.log(`built ${variant}`);

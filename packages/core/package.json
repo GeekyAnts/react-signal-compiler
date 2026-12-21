@@ -1,5 +1,5 @@
 {
-  "name": "@rsc/core",
+  "name": "@react-signal-compiler/core",
   "version": "0.0.0",
   "private": true,
   "type": "module",

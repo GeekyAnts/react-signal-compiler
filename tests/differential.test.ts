@@ -231,13 +231,13 @@ describe('differential: compiled DOM matches React after every step', () => {
         const result = await runDifferential(fixture(c.name), c.steps, { strict });
         expect(errors.map((e) => String(e[0]).slice(0, 200))).toEqual([]);
         if (!strict) {
-          const log = result.renderLog.rsc;
+          const log = result.renderLog.signals;
           const last = log[log.length - 1]!;
           for (const name of c.noRerender ?? []) {
             expect(last[name], `${name} re-rendered in the signal build`).toBe(log[0]![name]);
           }
           for (const [component, expected] of Object.entries(c.statuses ?? {})) {
-            const report = result.mounted.rsc.report.components.find((x: any) => x.name === component);
+            const report = result.mounted.signals.report.components.find((x: any) => x.name === component);
             const actual = Object.fromEntries(report.signals.map((s: any) => [s.name, s.status]));
             expect(actual).toEqual(expected);
           }
@@ -265,8 +265,8 @@ describe('SSR output is identical (G4)', () => {
   for (const c of CASES) {
     it(c.name, () => {
       const html = renderToStringAll(fixture(c.name));
-      expect(html.rsc).toBe(html.react);
-      expect(html['rsc+rc']).toBe(html.react);
+      expect(html.signals).toBe(html.react);
+      expect(html['signals+rc']).toBe(html.react);
     });
   }
 });

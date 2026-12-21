@@ -1,5 +1,5 @@
 /**
- * @rsc/dom: host binding backend (SPEC §8.1, §8.3).
+ * @react-signal-compiler/dom: host binding backend (SPEC §8.1, §8.3).
  *
  * `setProp` and `setStyle` copy React DOM 19's own rules (setProp and
  * setValueForStyle in react-dom-client) so a binding writes exactly what React

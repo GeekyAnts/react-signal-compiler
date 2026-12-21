@@ -14,7 +14,7 @@ pnpm --dir examples/ops-console dev  # example app`;
 
 const VITE = `// vite.config.ts
 import { defineConfig } from 'vite';
-import rsc from '@rsc/vite';
+import rsc from '@react-signal-compiler/vite';
 
 export default defineConfig({
   plugins: [
@@ -28,7 +28,7 @@ export default defineConfig({
 const BABEL = `// babel.config.js: the signal compiler must run first
 module.exports = {
   plugins: [
-    ['@rsc/compiler', { report: 'summary' }],
+    ['@react-signal-compiler/compiler', { report: 'summary' }],
     ['babel-plugin-react-compiler', { target: '19' }],
   ],
 };`;
@@ -39,7 +39,7 @@ export function GetStarted({ reportText }: { reportText: string }) {
       <div className="wrap">
         <h2>Get started</h2>
         <p className="lede" style={{ marginTop: 14 }}>
-          The packages are not on npm yet: this is a research prototype, and the names (<code>@rsc/*</code>) are
+          The packages are not on npm yet: this is a research prototype, and the names (<code>@react-signal-compiler/*</code>) are
           placeholders. Clone the repository to try it; the workspace links everything.
         </p>
         <div className="split">
@@ -48,7 +48,7 @@ export function GetStarted({ reportText }: { reportText: string }) {
             <h3>Requirements</h3>
             <ul>
               <li>React 19 and React DOM: the bindings write DOM nodes, so this is web only.</li>
-              <li>Babel 8 for the compiler (it runs inside Vite through <code>@rsc/vite</code>).</li>
+              <li>Babel 8 for the compiler (it runs inside Vite through <code>@react-signal-compiler/vite</code>).</li>
               <li>React Compiler 1.0 is optional but recommended; the two are built to stack.</li>
               <li>No changes to your components. Opt files or components out with <code>'use no signals'</code>.</li>
             </ul>
@@ -78,9 +78,9 @@ export function GetStarted({ reportText }: { reportText: string }) {
 export function Architecture() {
   const build: [string, string][] = [
     ['Your components', 'Unchanged .tsx with useState, props, map(), handlers'],
-    ['@rsc/compiler', 'Classifies every read; turns state into signals, emits bindings, lifts list rows, tracks what React needs'],
+    ['@react-signal-compiler/compiler', 'Classifies every read; turns state into signals, emits bindings, lifts list rows, tracks what React needs'],
     ['React Compiler', 'Memoizes whatever still re-renders, exactly as it would the original'],
-    ['JSX, bundler', 'Ordinary output: React elements and hooks, plus imports from @rsc/react'],
+    ['JSX, bundler', 'Ordinary output: React elements and hooks, plus imports from @react-signal-compiler/react'],
   ];
   return (
     <figure className="diagram arch" aria-label="How the signal compiler fits into a build and into the browser">
@@ -96,7 +96,7 @@ export function Architecture() {
       <p className="lane-label">In the browser</p>
       <div className="runtime">
         <div className="node ours wide">
-          <b>@rsc/react runtime, 10 KB gzipped</b>
+          <b>@react-signal-compiler/react runtime, 10 KB gzipped</b>
           <span>Signals with React’s snapshot semantics · bindings · $For · keyed selectors · flushes timed with React</span>
         </div>
         <div className="paths">
@@ -212,7 +212,7 @@ const COMPILER_OPTIONS: [string, string, string][] = [
   ['callbackIdentity', "'stable' | 'strict'", "'stable' (default) treats on* callbacks passed to components as handlers, so they read the committed value and keep their identity. 'strict' keeps React’s identity-changes-with-state behaviour by leaving that state to React."],
   ['batchHandlers', 'boolean', 'Wrap host event handlers so their updates commit when they return. Off by default: React Compiler stops optimizing components whose wrapped handlers touch refs.'],
   ['report', "'off' | 'summary' | 'verbose'", 'Print what was decided. The report is always attached to Babel’s file metadata as rsc.'],
-  ['runtimeModule', 'string', "The module compiled code imports from. Default '@rsc/react'."],
+  ['runtimeModule', 'string', "The module compiled code imports from. Default '@react-signal-compiler/react'."],
 ];
 
 const VITE_OPTIONS: [string, string, string][] = [
@@ -278,13 +278,13 @@ export function Api() {
           You configure a build, not your components. The runtime exports are listed so that compiled output can be read;
           they are not a stable public API.
         </p>
-        <h3 style={{ marginTop: 24 }}>@rsc/compiler options</h3>
+        <h3 style={{ marginTop: 24 }}>@react-signal-compiler/compiler options</h3>
         <RefTable head={['Option', 'Type', 'What it does']} rows={COMPILER_OPTIONS} />
-        <h3 style={{ marginTop: 28 }}>@rsc/vite options</h3>
+        <h3 style={{ marginTop: 28 }}>@react-signal-compiler/vite options</h3>
         <RefTable head={['Option', 'Type', 'What it does']} rows={VITE_OPTIONS} />
         <h3 style={{ marginTop: 28 }}>Escape hatches</h3>
         <RefTable head={['Write', 'Effect']} rows={HATCHES} />
-        <h3 style={{ marginTop: 28 }}>What compiled code imports from @rsc/react</h3>
+        <h3 style={{ marginTop: 28 }}>What compiled code imports from @react-signal-compiler/react</h3>
         <RefTable head={['Export', 'Role']} rows={RUNTIME} />
       </div>
     </section>

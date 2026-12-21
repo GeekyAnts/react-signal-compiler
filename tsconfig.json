@@ -14,10 +14,10 @@
     "noEmit": true,
     "allowImportingTsExtensions": true,
     "paths": {
-      "@rsc/core": ["./packages/core/src/index.ts"],
-      "@rsc/dom": ["./packages/dom/src/index.ts"],
-      "@rsc/react": ["./packages/react/src/index.ts"],
-      "@rsc/compiler": ["./packages/compiler/src/index.ts"]
+      "@react-signal-compiler/core": ["./packages/core/src/index.ts"],
+      "@react-signal-compiler/dom": ["./packages/dom/src/index.ts"],
+      "@react-signal-compiler/react": ["./packages/react/src/index.ts"],
+      "@react-signal-compiler/compiler": ["./packages/compiler/src/index.ts"]
     }
   },
   "include": ["packages/*/src", "packages/*/test", "tests", "vitest.config.ts"]

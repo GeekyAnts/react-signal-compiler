@@ -32,19 +32,19 @@ importers:
       '@babel/types':
         specifier: ^8.1.8
         version: 8.1.8
-      '@rsc/compiler':
+      '@react-signal-compiler/compiler':
         specifier: workspace:*
         version: link:packages/compiler
-      '@rsc/core':
+      '@react-signal-compiler/core':
         specifier: workspace:*
         version: link:packages/core
-      '@rsc/dom':
+      '@react-signal-compiler/dom':
         specifier: workspace:*
         version: link:packages/dom
-      '@rsc/react':
+      '@react-signal-compiler/react':
         specifier: workspace:*
         version: link:packages/react
-      '@rsc/vite':
+      '@react-signal-compiler/vite':
         specifier: workspace:*
         version: link:packages/vite
       '@testing-library/dom':
@@ -92,7 +92,7 @@ importers:
 
   examples/ops-console:
     dependencies:
-      '@rsc/react':
+      '@react-signal-compiler/react':
         specifier: workspace:*
         version: link:../../packages/react
       react:
@@ -102,7 +102,7 @@ importers:
         specifier: ^19.3.1
         version: 19.3.1(react@19.3.1)
     devDependencies:
-      '@rsc/vite':
+      '@react-signal-compiler/vite':
         specifier: workspace:*
         version: link:../../packages/vite
       vite:
@@ -114,7 +114,7 @@ importers:
       '@babel/core':
         specifier: ^8.0.0
         version: 8.1.9
-      '@rsc/dom':
+      '@react-signal-compiler/dom':
         specifier: workspace:*
         version: link:../dom
 
@@ -124,10 +124,10 @@ importers:
 
   packages/react:
     dependencies:
-      '@rsc/core':
+      '@react-signal-compiler/core':
         specifier: workspace:*
         version: link:../core
-      '@rsc/dom':
+      '@react-signal-compiler/dom':
         specifier: workspace:*
         version: link:../dom
       react:
@@ -142,7 +142,7 @@ importers:
       '@babel/core':
         specifier: ^8.0.0
         version: 8.1.9
-      '@rsc/compiler':
+      '@react-signal-compiler/compiler':
         specifier: workspace:*
         version: link:../compiler
       vite:

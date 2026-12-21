@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { flushSync as flushSignals } from '@rsc/react';
+import { flushSync as flushSignals } from '@react-signal-compiler/react';
 // @ts-expect-error virtual module generated at build time
 import { examples, snippets, bench } from 'virtual:examples';
 import { Code, ReportTable } from './ui';
@@ -474,7 +474,7 @@ function Playground() {
           <ReportTable report={example.report} />
         ) : (
           <Code
-            label={{ source: `${tab}.tsx`, signals: 'after @rsc/compiler', signalsRc: 'after @rsc/compiler, then babel-plugin-react-compiler', rc: 'after babel-plugin-react-compiler' }[view]}
+            label={{ source: `${tab}.tsx`, signals: 'after @react-signal-compiler/compiler', signalsRc: 'after @react-signal-compiler/compiler, then babel-plugin-react-compiler', rc: 'after babel-plugin-react-compiler' }[view]}
             code={example[view]}
           />
         )}
@@ -539,7 +539,7 @@ const GOTCHAS: { title: string; body: string; fix?: string }[] = [
   {
     title: 'react-dom’s flushSync does not flush bindings',
     body: 'flushSync(() => setOpen(true)) commits React state synchronously, but a bound value is written by the next signal flush, not inside flushSync. Code that measures layout right after needs the value tracked.',
-    fix: 'Use /* @rsc-track */, or call flushSync from @rsc/react as well.',
+    fix: 'Use /* @rsc-track */, or call flushSync from @react-signal-compiler/react as well.',
   },
   {
     title: 'Row components appear in DevTools',
@@ -683,7 +683,7 @@ function App() {
           </p>
           <div className="split">
             <Code label="Counter.jsx" code={counter.source} />
-            <Code label="after @rsc/compiler" code={counter.compiled} />
+            <Code label="after @react-signal-compiler/compiler" code={counter.compiled} />
           </div>
           <h3>3. Values React still needs are tracked narrowly, everything else falls back</h3>
           <p style={{ marginTop: 8 }}>
@@ -694,7 +694,7 @@ function App() {
           </p>
           <div className="split">
             <Code label="Search.jsx" code={search.source} />
-            <Code label="after @rsc/compiler" code={search.compiled} />
+            <Code label="after @react-signal-compiler/compiler" code={search.compiled} />
           </div>
           <ReportTable report={search.report} />
           <h3 style={{ marginTop: 32 }}>4. Signals cross into compiled children</h3>
@@ -706,7 +706,7 @@ function App() {
           </p>
           <div className="split">
             <Code label="Panel.jsx" code={props.source} />
-            <Code label="after @rsc/compiler" code={props.compiled} />
+            <Code label="after @react-signal-compiler/compiler" code={props.compiled} />
           </div>
           <h3 style={{ marginTop: 32 }}>5. A keyed map becomes $For</h3>
           <p style={{ marginTop: 8 }}>
@@ -718,7 +718,7 @@ function App() {
           <ForDiagram />
           <div className="split">
             <Code label="Table.jsx" code={list.source} />
-            <Code label="after @rsc/compiler" code={list.compiled} />
+            <Code label="after @react-signal-compiler/compiler" code={list.compiled} />
           </div>
           <h3 style={{ marginTop: 32 }}>6. A small runtime keeps React’s semantics</h3>
           <UpdateFlow />
@@ -838,7 +838,7 @@ function App() {
             <strong>React Signal Compiler</strong>
             <p>
               A research prototype built from the project spec with React 19.3, React Compiler 1.0 and Babel 8. This page is
-              compiled with React Signal Compiler too. Package names (<code>@rsc/*</code>) are placeholders.
+              compiled with React Signal Compiler too. Package names (<code>@react-signal-compiler/*</code>) are placeholders.
             </p>
           </div>
           <ul>

@@ -1,7 +1,7 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`M3: signal props (§9.1) > a child binds its props, and lists the ones it accepts as signals 1`] = `
-"import { readProp, orDefault, useBind, peekProp, bound, markSignalAware } from "@rsc/react";
+"import { readProp, orDefault, useBind, peekProp, bound, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function Row({
   label,
@@ -20,7 +20,7 @@ markSignalAware(Row, ["label", "on", "items"]);"
 `;
 
 exports[`M3: signal props (§9.1) > a prop to a component of the same module is decided at compile time 1`] = `
-"import { readProp, useBind, peekProp, bound, markSignalAware, useSignalState } from "@rsc/react";
+"import { readProp, useBind, peekProp, bound, markSignalAware, useSignalState } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function Child({
   value
@@ -39,7 +39,7 @@ markSignalAware(C);"
 `;
 
 exports[`M3: signal props (§9.1) > a prop to an imported component: the signal if it accepts one, else the tracked value 1`] = `
-"import { acceptsSignal, useTracked, unwrapTracked, useComputed, useSignalState, markSignalAware } from "@rsc/react";
+"import { acceptsSignal, useTracked, unwrapTracked, useComputed, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState } from 'react';
 import { Child } from './child';
 function C() {
@@ -55,7 +55,7 @@ markSignalAware(C);"
 `;
 
 exports[`M3: signal props (§9.1) > props.x is read as a destructured prop 1`] = `
-"import { readProp, useBind, peekProp, bound, markSignalAware } from "@rsc/react";
+"import { readProp, useBind, peekProp, bound, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function Row({
   title: _title,
@@ -71,7 +71,7 @@ markSignalAware(Row, ["title", "onPick", "id"]);"
 `;
 
 exports[`M4: keyed lists (§10) > a map over a plain array: rows still bind the state they capture 1`] = `
-"import { useSignalState, rowComponent, $For, pick, useBind, useTrackedComputed, peekProp, unwrapTracked, bound, markSignalAware } from "@rsc/react";
+"import { useSignalState, rowComponent, $For, pick, useBind, useTrackedComputed, peekProp, unwrapTracked, bound, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 const FIELDS = ['a', 'b'];
 function Form() {
@@ -101,7 +101,7 @@ const Form$Row0$key = f => f;"
 `;
 
 exports[`M4: keyed lists (§10) > a map over state becomes $For with a row component 1`] = `
-"import { useSignalState, rowComponent, $For, is, readProp, useBind, peekProp, bound, markSignalAware } from "@rsc/react";
+"import { useSignalState, rowComponent, $For, is, readProp, useBind, peekProp, bound, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function List() {
   const [items$, setItems] = useSignalState([]);
@@ -131,7 +131,7 @@ const List$Row0$key = (item, i) => item.id;"
 `;
 
 exports[`bindable reads > R1 only child of a host element → direct text binding (#text + bound) 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [n$, setN] = useSignalState(0);
@@ -144,7 +144,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > R1 text hole among other text children → text nodes bound by position 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [n$, setN] = useSignalState(0);
@@ -159,7 +159,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > R1 text hole in a render prop → $Text leaf 1`] = `
-"import { $Text, useSignalState, markSignalAware } from "@rsc/react";
+"import { $Text, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [n$, setN] = useSignalState(0);
@@ -169,7 +169,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > R2 attribute → useBind + committed value in the vdom 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [on$, setOn] = useSignalState(false);
@@ -183,7 +183,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > R3 style properties → one binding per property 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [w$, setW] = useSignalState(1);
@@ -201,7 +201,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > R4 expression as an only child → direct text binding 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [p$, setP] = useSignalState(1);
@@ -215,7 +215,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > R4 expression in a text hole that cannot be tracked by position → useComputed + $Text 1`] = `
-"import { useComputed, acceptsSignal, useTracked, unwrapTracked, $Text, useSignalState, markSignalAware } from "@rsc/react";
+"import { useComputed, acceptsSignal, useTracked, unwrapTracked, $Text, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C({
   unit
@@ -230,7 +230,7 @@ markSignalAware(C, ["unit"]);"
 `;
 
 exports[`bindable reads > R5 derived consts → useComputed, including chains and callbacks in the initializer 1`] = `
-"import { useComputed, readProp, useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useComputed, readProp, useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C({
   items,
@@ -252,7 +252,7 @@ markSignalAware(C, ["items", "tax"]);"
 `;
 
 exports[`bindable reads > R6 handler reads → peek(), including named handlers and handlers calling handlers 1`] = `
-"import { useSignalState, markSignalAware } from "@rsc/react";
+"import { useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [n$, setN] = useSignalState(0);
@@ -267,7 +267,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > merges the user ref through useBind 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const ref = useRef(null);
@@ -282,7 +282,7 @@ markSignalAware(C);"
 `;
 
 exports[`bindable reads > places hooks before the first statement that can return 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C({
   items
@@ -298,7 +298,7 @@ markSignalAware(C);"
 `;
 
 exports[`imports and markers > avoids name collisions 1`] = `
-"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+"import { useBind, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 const $Text = 1;
 function C() {
@@ -316,7 +316,7 @@ markSignalAware(C);"
 `;
 
 exports[`narrow tracking and useMemo > a render-path read inside a pure expression re-renders only when the expression changes 1`] = `
-"import { useTrackedComputed, unwrapTracked, useSignalState, markSignalAware } from "@rsc/react";
+"import { useTrackedComputed, unwrapTracked, useSignalState, markSignalAware } from "@react-signal-compiler/react";
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 function C() {
   const [n$, setN] = useSignalState(0);

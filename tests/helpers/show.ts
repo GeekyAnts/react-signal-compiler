@@ -4,5 +4,5 @@ import { join } from 'node:path';
 import { compile } from './compile.ts';
 const [name, rc] = process.argv.slice(2);
 const src = readFileSync(join(import.meta.dirname, '..', 'fixtures', `${name}.tsx`), 'utf8');
-const out = compile(src, { rsc: true, reactCompiler: rc === 'rc', keepJsx: true });
+const out = compile(src, { signals: true, reactCompiler: rc === 'rc', keepJsx: true });
 console.log(out.code);

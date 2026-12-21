@@ -6,10 +6,10 @@ const pkg = (name: string) => fileURLToPath(new URL(`./packages/${name}/src/inde
 export default defineConfig({
   resolve: {
     alias: {
-      '@rsc/core': pkg('core'),
-      '@rsc/dom': pkg('dom'),
-      '@rsc/react': pkg('react'),
-      '@rsc/compiler': pkg('compiler'),
+      '@react-signal-compiler/core': pkg('core'),
+      '@react-signal-compiler/dom': pkg('dom'),
+      '@react-signal-compiler/react': pkg('react'),
+      '@react-signal-compiler/compiler': pkg('compiler'),
     },
   },
   test: {

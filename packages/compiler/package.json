@@ -1,5 +1,5 @@
 {
-  "name": "@rsc/compiler",
+  "name": "@react-signal-compiler/compiler",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@rsc/dom": "workspace:*"
+    "@react-signal-compiler/dom": "workspace:*"
   },
   "peerDependencies": {
     "@babel/core": "^8.0.0"

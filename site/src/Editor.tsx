@@ -6,8 +6,8 @@ import * as React from 'react';
 import * as ReactDOM from 'react-dom';
 import * as ReactDOMClient from 'react-dom/client';
 import * as jsxRuntime from 'react/jsx-runtime';
-import * as rscReact from '@rsc/react';
-import rscCompiler from '@rsc/compiler';
+import * as signalRuntime from '@react-signal-compiler/react';
+import signalCompiler from '@react-signal-compiler/compiler';
 import { Code, ReportTable, type Report } from './ui';
 
 const STARTER = `import { useState } from 'react';
@@ -93,9 +93,9 @@ async function build(source: string): Promise<Built> {
   };
   const run = (plugins: unknown[]) =>
     Babel.transform(source, { ...common, plugins: [trackPlugin, ...plugins, 'transform-modules-commonjs'] } as any);
-  const signals = run([[rscCompiler, {}]]);
+  const signals = run([[signalCompiler, {}]]);
   const plain = run([]);
-  const shown = Babel.transform(source, { filename: 'App.tsx', parserOpts: { plugins: ['jsx', 'typescript'] }, plugins: [[rscCompiler, {}]] } as any);
+  const shown = Babel.transform(source, { filename: 'App.tsx', parserOpts: { plugins: ['jsx', 'typescript'] }, plugins: [[signalCompiler, {}]] } as any);
   return {
     plain: plain.code!,
     signals: signals.code!,
@@ -110,7 +110,7 @@ const MODULES: Record<string, unknown> = {
   'react-dom/client': ReactDOMClient,
   'react/jsx-runtime': jsxRuntime,
   'react/jsx-dev-runtime': jsxRuntime,
-  '@rsc/react': rscReact,
+  '@react-signal-compiler/react': signalRuntime,
 };
 
 let evalId = 0;
@@ -130,7 +130,7 @@ function evaluate(code: string, track: (name: string) => void): ComponentType {
   if (!factory) throw new Error('The compiled code did not run. Check the browser console for a syntax error.');
   const module = { exports: {} as Record<string, any> };
   const require = (id: string) => {
-    if (!(id in MODULES)) throw new Error(`Only react, react-dom and @rsc/react can be imported here (got "${id}").`);
+    if (!(id in MODULES)) throw new Error(`Only react, react-dom and @react-signal-compiler/react can be imported here (got "${id}").`);
     return MODULES[id];
   };
   (factory as (...args: unknown[]) => void)(require, module, module.exports, track);
@@ -239,7 +239,7 @@ export function Editor() {
             <button role="tab" aria-selected={view === 'report'} onClick={() => setView('report')}>What the compiler decided</button>
             <button role="tab" aria-selected={view === 'output'} onClick={() => setView('output')}>Compiler output</button>
           </div>
-          {view === 'report' ? <ReportTable report={built!.report} /> : <Code label="after @rsc/compiler" code={built!.shown} />}
+          {view === 'report' ? <ReportTable report={built!.report} /> : <Code label="after @react-signal-compiler/compiler" code={built!.shown} />}
         </>
       )}
     </div>

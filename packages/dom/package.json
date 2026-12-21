@@ -1,5 +1,5 @@
 {
-  "name": "@rsc/dom",
+  "name": "@react-signal-compiler/dom",
   "version": "0.0.0",
   "private": true,
   "type": "module",

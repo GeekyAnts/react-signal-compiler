@@ -80,19 +80,19 @@ The two stack: this compiler handles the bindings it can prove safe, and React C
 ```
 ┌──────────────────────────────────────────────────────────────┐
 │ Build time                                                   │
-│  @rsc/compiler (Babel plugin)                                │
+│  @react-signal-compiler/compiler (Babel plugin)                                │
 │   parse → find components → find state → classify reads →   │
 │   dataflow (derived values) → emit runtime calls             │
 │  (then, optionally) babel-plugin-react-compiler             │
 └──────────────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────────────┐
 │ Runtime                                                      │
-│  @rsc/core    signals, computeds, effects, batching          │
+│  @react-signal-compiler/core    signals, computeds, effects, batching          │
 │               (no React dependency)                          │
-│  @rsc/react   useSignalState, useBind, useTracked, $Text,   │
+│  @react-signal-compiler/react   useSignalState, useBind, useTracked, $Text,   │
 │               $For, useSignalEffect, useSignalProp, markers  │
-│  @rsc/dom     host binding backend: attrs, props, styles     │
-│  @rsc/native  (v2) Fabric host binding backend               │
+│  @react-signal-compiler/dom     host binding backend: attrs, props, styles     │
+│  @react-signal-compiler/native  (v2) Fabric host binding backend               │
 └──────────────────────────────────────────────────────────────┘
 ┌──────────────────────────────────────────────────────────────┐
 │ Dev tooling                                                  │
@@ -101,13 +101,13 @@ The two stack: this compiler handles the bindings it can prove safe, and React C
 └──────────────────────────────────────────────────────────────┘
 ```
 
-(`@rsc/*` package names are placeholders.)
+(`@react-signal-compiler/*` package names are placeholders.)
 
 ---
 
 ## 6. Runtime: signal semantics
 
-### 6.1 Core API (`@rsc/core`)
+### 6.1 Core API (`@react-signal-compiler/core`)
 
 ```ts
 interface Signal<T> {
@@ -242,7 +242,7 @@ const b0 = useBind((el) => { el.className = count$.get() > 5 ? 'hot' : ''; });
 
 - `useBind` returns a ref callback. On mount it starts an `effect` that runs the binder; on unmount it disposes it.
 - The vdom prop is the **committed value at render time**. React compares new props against its own previous props, never against the DOM. If the component doesn't re-render, React never touches the attribute. If it does re-render because of a deopted signal, it outputs the current committed value, which matches what the binding has already written.
-- Attribute writes go through `@rsc/dom`'s `setProp(el, name, value)`, which copies React DOM's prop-to-attribute rules (`className`, `htmlFor`, booleans, `aria-*`/`data-*`, removing the attribute when the value is `null` or `undefined`).
+- Attribute writes go through `@react-signal-compiler/dom`'s `setProp(el, name, value)`, which copies React DOM's prop-to-attribute rules (`className`, `htmlFor`, booleans, `aria-*`/`data-*`, removing the attribute when the value is `null` or `undefined`).
 - User refs are merged with `mergeRefs`; React 19 ref cleanup functions are supported.
 
 ### 8.2 Text binding
@@ -427,7 +427,7 @@ Signal creation goes through `useState` initializers (deduplicated). `useBind` a
 
 | ID | Difference | Mitigation |
 |---|---|---|
-| **D1** | **Async closures read the latest value, not the creating render's.** `setTimeout(() => alert(count), 3000)` shows the committed value at fire time, where React shows the value from the render that created it. | Lint rule `rsc/async-snapshot` flags signal reads after `await` or inside timer/promise callbacks. The `/* @rsc-snapshot */` annotation captures the value at creation. |
+| **D1** | **Async closures read the latest value, not the creating render's.** `setTimeout(() => alert(count), 3000)` shows the committed value at fire time, where React shows the value from the render that created it. | Lint rule `react-signal-compiler/async-snapshot` flags signal reads after `await` or inside timer/promise callbacks. The `/* @rsc-snapshot */` annotation captures the value at creation. |
 | **D2** | **Callback identity is more stable.** With `callbackIdentity: 'stable'`, callbacks whose React identity would change with state keep one identity, so a child effect that uses the callback as a dependency won't re-run. | `callbackIdentity: 'strict'` keeps React semantics for uncompiled consumers. |
 | **D3** | **Render counts drop.** Code that counts renders, or has render side effects (which the Rules of React already forbid), sees fewer of them. | Not mitigated: this is the purpose of the project. Documented. |
 | **D4** | **Transitions don't render bindings in the background** (§11.1). | Documented; deopt available per component. |
@@ -457,9 +457,9 @@ Verification renders run in idle time and never in production builds.
 
 ### 13.3 ESLint plugin
 
-- `rsc/async-snapshot` (D1).
-- `rsc/perf-deopt` (optional, off by default): explains why a signal was render-tracked and suggests a refactor.
-- `rsc/impure-binding`: flags impure calls inside expressions that would be bound.
+- `react-signal-compiler/async-snapshot` (D1).
+- `react-signal-compiler/perf-deopt` (optional, off by default): explains why a signal was render-tracked and suggests a refactor.
+- `react-signal-compiler/impure-binding`: flags impure calls inside expressions that would be bound.
 
 ### 13.4 React DevTools
 
@@ -467,9 +467,9 @@ Verification renders run in idle time and never in production builds.
 
 ### 13.5 Escape hatches
 
-- `/* @rsc-skip */` or `'use no signals'` at file or function level: compile nothing.
-- `/* @rsc-track */` on a variable: force render-tracking.
-- Build flag `RSC_DISABLE=1`: the plugin becomes a no-op, for bisecting.
+- `/* @signals-skip */` or `'use no signals'` at file or function level: compile nothing.
+- `/* @signals-track */` on a variable: force render-tracking.
+- Build flag `SIGNALS_DISABLE=1`: the plugin becomes a no-op, for bisecting.
 
 ---
 
@@ -478,7 +478,7 @@ Verification renders run in idle time and never in production builds.
 ```js
 // babel.config.js
 plugins: [
-  ['@rsc/compiler', {
+  ['@react-signal-compiler/compiler', {
     include: ['src/**'],               // globs
     exclude: [],
     callbackIdentity: 'stable',        // 'stable' | 'strict'
@@ -558,7 +558,7 @@ Scripting time per update (ms), commits per update, components rendered per upda
 | **M3** | Signal props across components (§9.1), context (§9.2), `$$signalAware` markers | Deep-store benchmark meets its target |
 | **M4** | `$For` lists (§10) | js-framework-benchmark partial update / select / swap targets met |
 | **M5** | Shadow verification, deopt reporter, ESLint plugin, transition routing (§11.1), docs | Zero mismatches on the real app; public alpha |
-| **M6 (v2)** | Cross-module analysis, `$Show` for structural conditionals, `@rsc/native` Fabric backend, custom elements | — |
+| **M6 (v2)** | Cross-module analysis, `$Show` for structural conditionals, `@react-signal-compiler/native` Fabric backend, custom elements | — |
 
 ---
 
@@ -569,7 +569,7 @@ Scripting time per update (ms), commits per update, components rendered per upda
 | The win over React Compiler is small on real apps | The project's value narrows to niche high-frequency UIs | M1 go/no-go benchmark; position as "for update-heavy UIs" if needed |
 | React Compiler bails out on our output | We lose memoization for deopted parts | Free-function `peekValue`; work with upstream |
 | A future React release changes internals we rely on (prop diffing against the previous vdom, uSES semantics) | Bindings silently break | Rely only on public, documented behaviour; differential tests in CI against React canary |
-| Purity assumptions are violated in user code | Wrong bound values | Shadow verification, `rsc/impure-binding` lint, `@rsc-skip` |
+| Purity assumptions are violated in user code | Wrong bound values | Shadow verification, `react-signal-compiler/impure-binding` lint, `@signals-skip` |
 | Debugging gets harder (state no longer visible as re-renders) | Adoption friction | DevTools labels, deopt overlay, clear source maps |
 | Transition semantics confuse users (D4) | Bug reports | `transitions: 'deopt'` option; documentation |
 
