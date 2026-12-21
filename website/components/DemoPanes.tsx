@@ -22,7 +22,7 @@ export function useBothMounted(builds: unknown): [boolean, (v: Variant) => void]
 }
 
 /** One build's pane: a header with its counters, and the running example. */
-export function Pane({ variant, build, onElement, onMounted, children, scroll }: { variant: Variant; build: Build | undefined; onElement: (el: HTMLElement | null) => void; onMounted?: () => void; children?: ReactNode; scroll?: boolean }) {
+export function Pane({ variant, build, onElement, onMounted, children, scroll, minHeight }: { variant: Variant; build: Build | undefined; onElement: (el: HTMLElement | null) => void; onMounted?: () => void; children?: ReactNode; scroll?: boolean; minHeight?: number }) {
   const [count, reset, mounted] = useRerenders(build);
   const body = useRef<HTMLDivElement>(null);
   // The signal build's DOM writes are highlighted too (no render causes them).
@@ -40,7 +40,7 @@ export function Pane({ variant, build, onElement, onMounted, children, scroll }:
           </button>
         </span>
       </div>
-      <div ref={body} className={scroll ? 'pane-body scroll' : 'pane-body'} data-highlight="" data-writes={variant === 'signals' ? '' : undefined}>
+      <div ref={body} className={scroll ? 'pane-body scroll' : 'pane-body'} style={minHeight ? { minHeight } : undefined} data-highlight="" data-writes={variant === 'signals' ? '' : undefined}>
         {build ? <MountApp build={build} onElement={onElement} onMounted={() => { mounted(); onMounted?.(); }} /> : <p className="loading">Loading…</p>}
       </div>
     </div>

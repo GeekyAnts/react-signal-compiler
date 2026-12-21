@@ -49,7 +49,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ exampl
         <h1 className="page-title">{meta.title}</h1>
         <p className="page-intro">{meta.intro}</p>
         <div className="block">
-          <ExampleRunner name={meta.module} step={meta.step} />
+          <ExampleRunner name={meta.module} step={meta.step} height={meta.height} />
         </div>
         <div className="block">
           <h2 className="block-title">What the compiler decided</h2>

@@ -21,7 +21,7 @@ function compare(base: number, ours: number): [string, string] {
 const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 500 }) : setTimeout(r, 50)));
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-export function ExampleRunner({ name, step }: { name: string; step: Step }) {
+export function ExampleRunner({ name, step, height }: { name: string; step: Step; height?: number }) {
   const builds = useExample(name);
   const [ready, mountedOne] = useBothMounted(builds);
   const els = useRef<Partial<Record<Variant, HTMLElement | null>>>({});
@@ -126,7 +126,7 @@ export function ExampleRunner({ name, step }: { name: string; step: Step }) {
       </div>
       <div className="runner-panes">
         {VARIANTS.map((v) => (
-          <Pane key={v} variant={v} build={builds?.[v]} scroll onElement={(el) => (els.current[v] = el)} onMounted={() => mountedOne(v)}>
+          <Pane key={v} variant={v} build={builds?.[v]} scroll minHeight={height} onElement={(el) => (els.current[v] = el)} onMounted={() => mountedOne(v)}>
             <span className="metric" title={highlighting ? 'Turn highlights off to time updates while streaming' : undefined}>
               <b>{fmtMs(ms[v])}</b> per update
             </span>

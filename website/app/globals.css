@@ -21,7 +21,7 @@
   --tok-t: #7fb3ff;
   --tok-h: #ffab7a;
   --tok-n: #f2c46d;
-  --tok-c: #555a62;
+  --tok-c: #7c8088; /* comments: 4.6:1 contrast or better */
 }
 
 * { box-sizing: border-box; min-width: 0; }
