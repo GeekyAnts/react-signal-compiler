@@ -10,4 +10,4 @@ website/out
 website/generated
 website/next-env.d.ts
 website/*.tsbuildinfo
-web
+website/shot-*.png
