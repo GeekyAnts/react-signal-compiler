@@ -1,0 +1,31 @@
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Footer } from '@/components/Footer';
+import { Nav } from '@/components/Nav';
+import { NAME } from '@/lib/site';
+import './globals.css';
+
+const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
+const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-mono', display: 'swap' });
+
+const description =
+  'A compiler that turns React useState into direct DOM updates where it is safe and leaves everything else to React. No new APIs; runs before React Compiler. An independent project, not endorsed by the React team.';
+
+export const metadata: Metadata = {
+  title: { default: `${NAME} – fine-grained updates for the React you already write`, template: `%s – ${NAME}` },
+  description,
+  openGraph: { title: NAME, description, type: 'website' },
+};
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={`${sans.variable} ${mono.variable}`}>
+      <body>
+        <Nav />
+        {children}
+        <Footer />
+      </body>
+    </html>
+  );
+}

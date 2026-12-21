@@ -1,5 +1,5 @@
-# Build the landing page (www/) and the playground (site/, served at
-# /playground/) and deploy them to GitHub Pages.
+# Build the website (website/: Next.js, exported as static HTML) and deploy
+# it to GitHub Pages.
 name: Pages
 
 on:
@@ -28,16 +28,12 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm test
-      - run: node --experimental-strip-types www/build.ts
-      - run: node --experimental-strip-types site/build.ts
-      - name: Assemble
-        run: |
-          mkdir -p _site/playground
-          cp -r www/dist/. _site/
-          cp -r site/dist/. _site/playground/
+      - run: pnpm --filter website build
+        env:
+          BASE_PATH: /react-signal-compiler
       - uses: actions/upload-pages-artifact@v5
         with:
-          path: _site
+          path: website/out
 
   deploy:
     needs: build

@@ -35,7 +35,7 @@ With the CPU slowed 4× (closer to a mid-range phone): 8.0× less JS selecting a
 
 Where it wins: updates that touch little of what is on screen (a selection, a few edited items, a clock in a big component, one field of a big form), because React Compiler still runs components and compares props for them. Where it loses: creating rows, which pay for React's elements and for their bindings, and compiled children re-rendered by an uncompiled parent, which re-check their bindings. Moving rows costs the same. In the list and ticker suites layout dominates the frame, so total main-thread time barely moves. Runtime size is 10.0 KB gzipped (spec target: 6 KB; the attribute tables copied from React DOM are most of it).
 
-**Website:** [geekyants.github.io/react-signal-compiler](https://geekyants.github.io/react-signal-compiler/): what it is, live side-by-side demos, the benchmarks, setup and limits (built from `www/`). The [playground](https://geekyants.github.io/react-signal-compiler/playground/) has seven example apps compiled both ways, an in-browser timing test, an editor for your own component, and every gotcha (built from `site/`). Both deploy from `.github/workflows/pages.yml` on every push to `main`.
+**Website:** [geekyants.github.io/react-signal-compiler](https://geekyants.github.io/react-signal-compiler/): what it is, live side-by-side demos, the benchmarks, setup and limits. The [playground](https://geekyants.github.io/react-signal-compiler/playground/) runs ten examples compiled both ways with re-render counts and an in-browser timing test, shows what the compiler decided and emitted for each, and compiles your own component. It is a Next.js app in `website/`, exported as static HTML by `.github/workflows/pages.yml` on every push to `main`.
 
 ## What it cannot do
 
@@ -64,8 +64,7 @@ packages/
   vite/       @react-signal-compiler/vite      Vite plugin running the compiler (and React Compiler)
 tests/        differential, hydration, SSR, interop, scheduling, controlled-input and error-boundary tests, 21 fixture apps
 bench/        browser benchmark: 10 suites, 3 builds, Playwright + Chrome tracing; bench/profile.ts for CPU profiles
-www/          the landing page (two live demos compiled both ways)
-site/         the playground: 8 example apps compiled both ways, timing test, editor, gotchas
+website/      the website: Next.js, static export; landing page and playground, examples compiled both ways at build time
 examples/     a standalone Vite app using @react-signal-compiler/vite
 ```
 
@@ -76,12 +75,9 @@ pnpm install
 pnpm test                                             # all tests
 node --experimental-strip-types bench/run.ts          # build and benchmark (add --throttle 4, --suite list-select, --rounds 3)
 node --experimental-strip-types bench/profile.ts list-replace   # top functions by self time (BENCH_MINIFY=0 for names)
-node --experimental-strip-types www/build.ts          # build the landing page into www/dist
-node www/check.mjs --shots                            # drive it in Chromium: errors, demo render counts, screenshots
-node --experimental-strip-types site/build.ts         # build the playground into site/dist
-node site/check-page.mjs && node site/check-editor.mjs # drive the built site in Chromium
-node site/check-errors.mjs                            # print the built page's console errors
-node site/shot-sections.mjs results limits            # screenshot sections into site/shot-*.png
+pnpm --filter website dev                             # the website, locally
+BASE_PATH=/react-signal-compiler pnpm --filter website build   # static export into website/out
+node website/scripts/check.mjs --shots                # drive the export in Chromium: demos, every example, editor, phone
 node --experimental-strip-types tests/helpers/show.ts list      # print a fixture's compiled output
 pnpm --dir examples/ops-console dev                   # the example app
 ```

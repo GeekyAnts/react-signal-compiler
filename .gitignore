@@ -5,6 +5,9 @@ coverage
 .DS_Store
 examples/*/dist
 examples/*/dist-rc
-site/shot-*.png
-www/shot-*.png
-_site
+website/.next
+website/out
+website/generated
+website/next-env.d.ts
+website/*.tsbuildinfo
+web

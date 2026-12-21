@@ -1,0 +1,22 @@
+{
+  "name": "website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "examples": "node --experimental-strip-types scripts/compile-examples.ts",
+    "dev": "pnpm examples && next dev",
+    "build": "pnpm examples && next build"
+  },
+  "dependencies": {
+    "@react-signal-compiler/compiler": "workspace:*",
+    "@react-signal-compiler/react": "workspace:*",
+    "next": "16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

@@ -314,7 +314,7 @@ export const $Text = memo(function $Text({ s }: { s: ReadonlySignal<unknown> }) 
  * A prop name (`className`), a style property (`style:width`) or the
  * element's only text child (`#text`) to a value thunk.
  */
-export type Bindings = Record<string, () => unknown>;
+export type Bindings = { readonly [key: string]: unknown };
 
 const UNSET: unique symbol = Symbol('unset');
 const FAILED: unique symbol = Symbol('failed');
