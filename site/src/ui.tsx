@@ -4,7 +4,7 @@ import { highlight } from './highlight';
 // ---------------------------------------------------------------------------
 // Code views
 
-export function Code({ code, label }: { code: string; label: string }) {
+export function Code({ code, label, plain = false }: { code: string; label: string; plain?: boolean }) {
   const [copied, setCopied] = useState(false);
   return (
     <div className="code">
@@ -24,7 +24,7 @@ export function Code({ code, label }: { code: string; label: string }) {
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre dangerouslySetInnerHTML={{ __html: highlight(code) }} />
+      {plain ? <pre>{code}</pre> : <pre dangerouslySetInnerHTML={{ __html: highlight(code) }} />}
     </div>
   );
 }

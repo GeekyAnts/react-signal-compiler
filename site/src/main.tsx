@@ -6,6 +6,7 @@ import { flushSync as flushSignals } from '@rsc/react';
 import { examples, snippets, bench } from 'virtual:examples';
 import { Code, ReportTable } from './ui';
 import { Editor } from './Editor';
+import { Api, Architecture, Faq, ForDiagram, GetStarted, REPO, UpdateFlow } from './docs';
 import './styles.css';
 
 type ExampleModule = { App: ComponentType; driver: { step?: (i: number) => void } };
@@ -170,6 +171,9 @@ function Hero() {
             </button>
             <button className="btn" onClick={reset}>Reset counters</button>
           </div>
+          <p className="hero-links">
+            <a href="#start">Get started</a> · <a href="#how">How it works</a> · <a href={REPO}>Source on GitHub</a>
+          </p>
           <div className="facts">
             <span><b>{TESTS}</b>tests, compiled vs plain React</span>
             <span><b>0</b>DOM differences found</span>
@@ -593,13 +597,16 @@ function App() {
       <nav className="top">
         <div className="wrap">
           <strong>Signal compiler for React</strong>
-          <a href="#results">Results</a>
+          <a href="#why">Why</a>
+          <a href="#start">Get started</a>
           <a href="#how">How it works</a>
           <a href="#playground">Playground</a>
           <a href="#benchmarks">Benchmarks</a>
+          <a href="#api">API</a>
           <a href="#gotchas">Gotchas</a>
           <a href="#limits">Limits</a>
-          <a href="#status">Status</a>
+          <a href="#faq">FAQ</a>
+          <a href={REPO} className="gh">GitHub</a>
         </div>
       </nav>
       <Hero />
@@ -637,10 +644,17 @@ function App() {
         </div>
       </section>
 
+      <GetStarted reportText={(snippets as any).list.reportText} />
+
       <section className="band" id="how">
         <div className="wrap">
           <h2>How it works</h2>
-          <h3 style={{ marginTop: 24 }}>1. It classifies every read of every piece of state</h3>
+          <p className="lede" style={{ marginTop: 14 }}>
+            Two pieces: a Babel plugin that decides, read by read, where each value can go, and a small runtime that
+            moves the values there while keeping React’s semantics.
+          </p>
+          <Architecture />
+          <h3 style={{ marginTop: 32 }}>1. It classifies every read of every piece of state</h3>
           <div className="scroll" style={{ marginTop: 12 }}>
             <table className="data">
               <thead>
@@ -700,11 +714,13 @@ function App() {
             only that row’s bindings run; added, removed or moved rows go to React. A row comparing its id with shared
             state goes through a keyed selector, so a new selection reaches two rows, not all of them.
           </p>
+          <ForDiagram />
           <div className="split">
             <Code label="Table.jsx" code={list.source} />
             <Code label="after @rsc/compiler" code={list.compiled} />
           </div>
           <h3 style={{ marginTop: 32 }}>6. A small runtime keeps React’s semantics</h3>
+          <UpdateFlow />
           <div className="gotchas" style={{ marginTop: 8 }}>
             <div className="gotcha">
               <h3>Snapshot reads</h3>
@@ -732,6 +748,7 @@ function App() {
 
       <Playground />
       <Benchmarks />
+      <Api />
 
       <section className="band" id="gotchas">
         <div className="wrap">
@@ -782,6 +799,8 @@ function App() {
         </div>
       </section>
 
+      <Faq />
+
       <section className="band red" id="status">
         <div className="wrap">
           <h2>Status: it works, and it pays off where updates are small</h2>
@@ -813,9 +832,21 @@ function App() {
       </section>
 
       <footer className="site">
-        <div className="wrap">
-          Built from the project spec (draft v0.1) with React 19.3, React Compiler 1.0 and Babel 8. This page is compiled
-          with the signal compiler too. Package names (<code>@rsc/*</code>) are placeholders.
+        <div className="wrap foot">
+          <div>
+            <strong>Signal compiler for React</strong>
+            <p>
+              A research prototype built from the project spec with React 19.3, React Compiler 1.0 and Babel 8. This page is
+              compiled with the signal compiler too. Package names (<code>@rsc/*</code>) are placeholders.
+            </p>
+          </div>
+          <ul>
+            <li><a href={REPO}>Source on GitHub</a></li>
+            <li><a href={`${REPO}/blob/main/SPEC.md`}>Technical spec</a></li>
+            <li><a href={`${REPO}/blob/main/RESEARCH.md`}>Prior art</a></li>
+            <li><a href={`${REPO}/tree/main/bench`}>Benchmark code and results</a></li>
+            <li><a href={`${REPO}/tree/main/tests/fixtures`}>Test fixtures</a></li>
+          </ul>
         </div>
       </footer>
     </>

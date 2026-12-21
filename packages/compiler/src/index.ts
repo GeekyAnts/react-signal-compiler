@@ -126,7 +126,7 @@ export function formatReport(report: FileReport): string {
       const why = s.status === 'forced' ? '@rsc-track' : first ? `${first.rule ?? ''} at line ${first.line}: ${first.reason}` : '';
       return `${s.name} → render-tracked (${why})`;
     });
-    const label = c.rowOf ? `${c.name} (row of ${c.rowOf})` : c.name;
+    const label = c.rowOf ? `${c.name} (${c.inlined ? 'row props of' : 'row of'} ${c.rowOf})` : c.name;
     lines.push(`${label}: ${c.skipped ? `skipped (${c.skipped})` : parts.join(', ') || 'no state'}`);
   }
   return lines.join('\n');

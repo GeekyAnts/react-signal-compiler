@@ -10,7 +10,7 @@ import { transformAsync, type PluginItem } from '@babel/core';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import rscCompiler from '@rsc/compiler';
+import rscCompiler, { formatReport } from '@rsc/compiler';
 import reactCompiler from 'babel-plugin-react-compiler';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -117,7 +117,8 @@ async function generateVirtual(): Promise<string> {
   const snippets: Record<string, unknown> = {};
   for (const [name, source] of Object.entries(SNIPPETS)) {
     const out = await compile(source, `${name}.jsx`, { signals: true, rc: false, keepJsx: true });
-    snippets[name] = { source, compiled: out.code, report: out.report };
+    const reportText = `[rsc] ${name}.jsx\n${formatReport(out.report).replace(/^/gm, '  ')}`;
+    snippets[name] = { source, compiled: out.code, report: out.report, reportText };
   }
   const read = (f: string) => (existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null);
   const bench = {

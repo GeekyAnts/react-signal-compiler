@@ -35,7 +35,7 @@ With the CPU slowed 4× (closer to a mid-range phone): 8.0× less JS selecting a
 
 Where it wins: updates that touch little of what is on screen (a selection, a few edited items, a clock in a big component, one field of a big form), because React Compiler still runs components and compares props for them. Where it loses: creating rows, which pay for React's elements and for their bindings, and compiled children re-rendered by an uncompiled parent, which re-check their bindings. Moving rows costs the same. In the list and ticker suites layout dominates the frame, so total main-thread time barely moves. Runtime size is 10.0 KB gzipped (spec target: 6 KB; the attribute tables copied from React DOM are most of it).
 
-**Project page:** `site/` builds a single page with the why and how, a live playground (side-by-side render counts, an in-browser timing test, and an editor that compiles your own component), the benchmarks, the gotchas and what it cannot do: `node --experimental-strip-types site/build.ts`, then open `site/dist/index.html` through any static server.
+**Project page:** [geekyants.github.io/react-signal-compiler](https://geekyants.github.io/react-signal-compiler/): why and how (with diagrams), getting started, a live playground (side-by-side render counts, an in-browser timing test, and an editor that compiles your own component), the benchmarks, the API, the gotchas and what it cannot do. It is built from `site/` by `.github/workflows/pages.yml` on every push to `main`.
 
 ## What it cannot do
 
