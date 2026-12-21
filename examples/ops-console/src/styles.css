@@ -1,0 +1,27 @@
+:root { color-scheme: light dark; --bg: light-dark(#fff, #111); --ink: light-dark(#111, #eee); --line: light-dark(#e5e5e5, #2a2a2a); --accent: #e4002b; --ok: light-dark(#0b7a3b, #5bd68f); }
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+header.app { display: flex; gap: 16px; align-items: center; padding: 10px 20px; border-bottom: 2px solid var(--ink); flex-wrap: wrap; }
+header.app h1 { font-size: 18px; margin: 0; margin-right: auto; }
+.renders { font: 12px ui-monospace, monospace; }
+main { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; padding: 16px 20px; }
+section { border: 1px solid var(--line); padding: 12px; min-width: 0; }
+section h2 { font-size: 15px; margin: 0 0 8px; }
+.metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.metric { border: 1px solid var(--line); padding: 8px; }
+.metric b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.metric .spark { height: 4px; background: var(--line); margin-top: 6px; }
+.metric .spark div { height: 4px; background: var(--accent); }
+.metric.alert b { color: var(--accent); }
+.log { font: 12px ui-monospace, monospace; height: 220px; overflow: auto; }
+.log .error { color: var(--accent); }
+.log .warn { color: #b8860b; }
+.board { position: relative; height: 240px; background: light-dark(#f4f4f4, #1a1a1a); overflow: hidden; touch-action: none; }
+.task { position: absolute; width: 120px; padding: 6px 8px; background: var(--bg); border: 1.5px solid var(--ink); cursor: grab; user-select: none; }
+.task.dragging { border-color: var(--accent); z-index: 2; }
+.task small { display: block; opacity: 0.7; font-family: ui-monospace, monospace; }
+label { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 6px 0; }
+input[type='range'] { width: 50%; }
+.cost { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.over { color: var(--accent); }
+button { font: inherit; padding: 6px 12px; border: 1.5px solid var(--ink); background: var(--bg); color: var(--ink); cursor: pointer; }

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "paths": {
+      "@rsc/core": ["./packages/core/src/index.ts"],
+      "@rsc/dom": ["./packages/dom/src/index.ts"],
+      "@rsc/react": ["./packages/react/src/index.ts"],
+      "@rsc/compiler": ["./packages/compiler/src/index.ts"]
+    }
+  },
+  "include": ["packages/*/src", "packages/*/test", "tests", "vitest.config.ts"]
+}

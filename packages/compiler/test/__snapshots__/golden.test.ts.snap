@@ -1,0 +1,327 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`M3: signal props (§9.1) > a child binds its props, and lists the ones it accepts as signals 1`] = `
+"import { readProp, orDefault, useBind, peekProp, bound, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function Row({
+  label,
+  on = false,
+  items
+}) {
+  const [_e, _b] = useBind([{
+    "#0": () => readProp(label),
+    "#1": () => readProp(items).length,
+    className: () => orDefault(readProp(on), false) ? 'on' : '',
+    $layout: [0, 1]
+  }]);
+  return <li className={bound(_e, orDefault(peekProp(on), false) ? 'on' : '')} ref={_b}>{bound(_e, peekProp(label))}{bound(_e, peekProp(items).length)}</li>;
+}
+markSignalAware(Row, ["label", "on", "items"]);"
+`;
+
+exports[`M3: signal props (§9.1) > a prop to a component of the same module is decided at compile time 1`] = `
+"import { readProp, useBind, peekProp, bound, markSignalAware, useSignalState } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function Child({
+  value
+}) {
+  const [_e, _b] = useBind([{
+    "#text": () => readProp(value)
+  }]);
+  return <b ref={_b}>{bound(_e, peekProp(value))}</b>;
+}
+markSignalAware(Child, ["value"]);
+function C() {
+  const [n$, setN] = useSignalState(0);
+  return <Child value={n$} />;
+}
+markSignalAware(C);"
+`;
+
+exports[`M3: signal props (§9.1) > a prop to an imported component: the signal if it accepts one, else the tracked value 1`] = `
+"import { acceptsSignal, useTracked, unwrapTracked, useComputed, useSignalState, markSignalAware } from "@rsc/react";
+import { useState } from 'react';
+import { Child } from './child';
+function C() {
+  const [n$, setN] = useSignalState(0);
+  const _a = acceptsSignal(Child, "value");
+  const _v = useTracked(n$, !_a);
+  const _p = useComputed(() => '#' + n$.get());
+  const _a2 = acceptsSignal(Child, "label");
+  const _v2 = useTracked(_p, !_a2);
+  return <Child value={_a ? n$ : unwrapTracked(_v)} label={_a2 ? _p : unwrapTracked(_v2)} />;
+}
+markSignalAware(C);"
+`;
+
+exports[`M3: signal props (§9.1) > props.x is read as a destructured prop 1`] = `
+"import { readProp, useBind, peekProp, bound, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function Row({
+  title: _title,
+  onPick: _onPick,
+  id: _id
+}) {
+  const [_e, _b] = useBind([{
+    title: () => readProp(_title)
+  }]);
+  return <li title={bound(_e, peekProp(_title))} onClick={() => peekProp(_onPick)(peekProp(_id))} ref={_b}>x</li>;
+}
+markSignalAware(Row, ["title", "onPick", "id"]);"
+`;
+
+exports[`M4: keyed lists (§10) > a map over a plain array: rows still bind the state they capture 1`] = `
+"import { useSignalState, rowComponent, $For, pick, useBind, useTrackedComputed, peekProp, unwrapTracked, bound, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+const FIELDS = ['a', 'b'];
+function Form() {
+  const [values$, setValues] = useSignalState({});
+  return <form><$For each={FIELDS} getKey={Form$Row0$key} row={Form$Row0$} props={{
+      values: values$,
+      setValues: setValues
+    }} /></form>;
+}
+markSignalAware(Form);
+function Form$Row0({
+  $item: f,
+  values,
+  setValues
+}) {
+  const [_e, _b] = useBind([{
+    className: () => pick(values, f) ? 'filled' : ''
+  }]);
+  const _t = useTrackedComputed(() => pick(values, f) ?? '');
+  return <label className={bound(_e, peekProp(values)[f] ? 'filled' : '')} ref={_b}><input value={unwrapTracked(_t)} onChange={e => setValues({
+      ...peekProp(values),
+      [f]: e.target.value
+    })} /></label>;
+}
+const Form$Row0$ = rowComponent(Form$Row0, ["values"]);
+const Form$Row0$key = f => f;"
+`;
+
+exports[`M4: keyed lists (§10) > a map over state becomes $For with a row component 1`] = `
+"import { useSignalState, rowComponent, $For, is, readProp, useBind, peekProp, bound, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function List() {
+  const [items$, setItems] = useSignalState([]);
+  const [sel$, setSel] = useSignalState(0);
+  return <ul><$For each={items$} getKey={List$Row0$key} row={List$Row0$} props={{
+      sel: sel$,
+      setSel: setSel
+    }} index /></ul>;
+}
+markSignalAware(List);
+function List$Row0({
+  $item: item,
+  $index: i,
+  sel,
+  setSel
+}) {
+  const [_e, _b] = useBind([{
+    className: () => is(sel, readProp(item).id) ? 'sel' : '',
+    "#0": () => readProp(i) + 1,
+    "#1": () => readProp(item).label,
+    $layout: [0, "s", 1]
+  }]);
+  return <li className={bound(_e, peekProp(item).id === peekProp(sel) ? 'sel' : '')} onClick={() => setSel(peekProp(item).id)} ref={_b}>{bound(_e, peekProp(i) + 1)}. {bound(_e, peekProp(item).label)}</li>;
+}
+const List$Row0$ = rowComponent(List$Row0, ["$item", "$index", "sel"]);
+const List$Row0$key = (item, i) => item.id;"
+`;
+
+exports[`bindable reads > R1 only child of a host element → direct text binding (#text + bound) 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [n$, setN] = useSignalState(0);
+  const [_e, _b] = useBind([{
+    "#text": () => n$.get()
+  }]);
+  return <p ref={_b}>{bound(_e, n$.peek())}</p>;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > R1 text hole among other text children → text nodes bound by position 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [n$, setN] = useSignalState(0);
+  const [_e, _b] = useBind([{
+    "#0": () => n$.get(),
+    "#1": () => n$.get() * 2,
+    $layout: [0, "s", "e", "s", 1]
+  }]);
+  return <p ref={_b}>{bound(_e, n$.peek())} items, <b>static</b> {bound(_e, n$.peek() * 2)}</p>;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > R1 text hole in a render prop → $Text leaf 1`] = `
+"import { $Text, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [n$, setN] = useSignalState(0);
+  return <List render={r => <li>{r}: <$Text s={n$} /></li>} />;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > R2 attribute → useBind + committed value in the vdom 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [on$, setOn] = useSignalState(false);
+  const [_e, _b] = useBind([{
+    className: () => on$.get() ? 'on' : 'off',
+    "aria-pressed": () => on$.get()
+  }]);
+  return <div className={bound(_e, on$.peek() ? 'on' : 'off')} aria-pressed={bound(_e, on$.peek())} ref={_b} />;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > R3 style properties → one binding per property 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [w$, setW] = useSignalState(1);
+  const [_e, _b] = useBind([{
+    "style:width": () => w$.get(),
+    "style:opacity": () => w$.get() / 10
+  }]);
+  return <div style={{
+    width: bound(_e, w$.peek()),
+    color: 'red',
+    opacity: bound(_e, w$.peek() / 10)
+  }} ref={_b} />;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > R4 expression as an only child → direct text binding 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [p$, setP] = useSignalState(1);
+  const [_e, _b] = useBind([{
+    className: () => p$.get() > 1 ? 'up' : '',
+    "#text": () => p$.get().toFixed(2)
+  }]);
+  return <td className={bound(_e, p$.peek() > 1 ? 'up' : '')} ref={_b}>{bound(_e, p$.peek().toFixed(2))}</td>;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > R4 expression in a text hole that cannot be tracked by position → useComputed + $Text 1`] = `
+"import { useComputed, acceptsSignal, useTracked, unwrapTracked, $Text, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C({
+  unit
+}) {
+  const [n$, setN] = useSignalState(0);
+  const _t = useComputed(() => n$.get() * 2);
+  const _a = acceptsSignal(Unit, "value");
+  const _v = useTracked(unit, !_a);
+  return <p><$Text s={_t} /> <Unit value={_a ? unit : unwrapTracked(_v)} /></p>;
+}
+markSignalAware(C, ["unit"]);"
+`;
+
+exports[`bindable reads > R5 derived consts → useComputed, including chains and callbacks in the initializer 1`] = `
+"import { useComputed, readProp, useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C({
+  items,
+  tax
+}) {
+  const [qty$, setQty] = useSignalState(1);
+  const subtotal$ = useComputed(() => readProp(items).reduce((s, i) => s + i.price * qty$.get(), 0));
+  const total$ = useComputed(() => subtotal$.get() * (1 + readProp(tax)));
+  const big$ = useComputed(() => total$.get() > 100);
+  const [_e, _b] = useBind([{
+    "#0": () => total$.get().toFixed(2),
+    "#1": () => subtotal$.get(),
+    className: () => big$.get() ? 'big' : '',
+    $layout: [0, "s", 1, "s"]
+  }]);
+  return <p className={bound(_e, big$.peek() ? 'big' : '')} onClick={() => setQty(qty$.peek() + 1)} ref={_b}>{bound(_e, total$.peek().toFixed(2))} ({bound(_e, subtotal$.peek())})</p>;
+}
+markSignalAware(C, ["items", "tax"]);"
+`;
+
+exports[`bindable reads > R6 handler reads → peek(), including named handlers and handlers calling handlers 1`] = `
+"import { useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [n$, setN] = useSignalState(0);
+  const log = () => console.log(n$.peek());
+  function inc() {
+    log();
+    setN(n$.peek() + 1);
+  }
+  return <button onClick={inc} onDoubleClick={() => setN(n$.peek() + 2)}>+</button>;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > merges the user ref through useBind 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const ref = useRef(null);
+  const [on$, setOn] = useSignalState(false);
+  const [_e, _b] = useBind([{
+    title: () => on$.get() ? 'y' : 'n',
+    $ref: ref
+  }]);
+  return <div ref={_b} title={bound(_e, on$.peek() ? 'y' : 'n')} />;
+}
+markSignalAware(C);"
+`;
+
+exports[`bindable reads > places hooks before the first statement that can return 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C({
+  items
+}) {
+  const [open$, setOpen] = useSignalState(false);
+  const [_e, _b] = useBind([{
+    className: () => open$.get() ? 'open' : ''
+  }]);
+  if (!items.length) return null;
+  return <div className={bound(_e, open$.peek() ? 'open' : '')} ref={_b} />;
+}
+markSignalAware(C);"
+`;
+
+exports[`imports and markers > avoids name collisions 1`] = `
+"import { useBind, bound, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+const $Text = 1;
+function C() {
+  const [_n$, setN] = useSignalState(0);
+  const n$ = 2;
+  const [_e, _b] = useBind([{
+    "#0": () => _n$.get(),
+    "#1": () => n$,
+    "#2": () => $Text,
+    $layout: [0, 1, 2]
+  }]);
+  return <p ref={_b}>{bound(_e, _n$.peek())}{bound(_e, n$)}{bound(_e, $Text)}</p>;
+}
+markSignalAware(C);"
+`;
+
+exports[`narrow tracking and useMemo > a render-path read inside a pure expression re-renders only when the expression changes 1`] = `
+"import { useTrackedComputed, unwrapTracked, useSignalState, markSignalAware } from "@rsc/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C() {
+  const [n$, setN] = useSignalState(0);
+  const _t = useTrackedComputed(() => n$.get() > 5);
+  return <div>{unwrapTracked(_t) ? <A /> : <B />}</div>;
+}
+markSignalAware(C);"
+`;

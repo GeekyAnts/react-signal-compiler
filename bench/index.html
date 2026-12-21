@@ -1,0 +1,18 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>rsc bench</title>
+    <style>
+      body { font: 12px system-ui; margin: 0; }
+      .up { color: green } .down { color: red }
+      .canvas { position: relative; height: 1200px; }
+      .card { position: absolute; width: 55px; height: 55px; overflow: hidden; border: 1px solid #ccc; font-size: 8px; }
+      .progress { width: 200px; height: 6px; background: #eee } .bar { height: 6px; background: #36c }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
