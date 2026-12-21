@@ -58,13 +58,13 @@ export function DemoPanes({ name, step, steps, interval, playLabel, title, sourc
     return () => clearInterval(id);
   }, [playing, builds]);
   return (
-    <div className={frame}>
+    <div className={frame} data-demo={name}>
       <div className={frame === 'window' ? 'window-bar' : 'stage-bar'}>
         <span className="title">{title}</span>
         <span className="spacer" />
         <HighlightToggle />
         <button type="button" className="btn sm" aria-pressed={playing} disabled={!builds} onClick={() => setPlaying(!playing)}>
-          {playing ? 'Stop' : playLabel}
+          {playing ? 'Stop simulating' : playLabel}
         </button>
       </div>
       <div className={frame === 'window' ? 'window-body' : 'stage-body'}>

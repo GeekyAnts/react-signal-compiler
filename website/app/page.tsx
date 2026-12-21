@@ -5,7 +5,7 @@ import { DemoPanes } from '@/components/DemoPanes';
 import { UpdateDiagram } from '@/components/UpdateDiagram';
 import { highlight } from '@/components/highlight';
 import { bench, examples } from '@/lib/data';
-import { AUTHOR, AUTHOR_URL, NAME, ORG, ORG_URL, REPO } from '@/lib/site';
+import { AUTHOR, AUTHOR_URL, DESCRIPTION, NAME, ORG, ORG_URL, REPO, SITE_URL } from '@/lib/site';
 
 function Head({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
@@ -41,11 +41,11 @@ cd react-signal-compiler
 pnpm install
 pnpm test`;
 
-/** "4.9× less", "1.5× more" or "same": JavaScript of the baseline over ours. */
-function verdict(x: number): [string, string] {
-  if (x >= 1.1) return [`${x.toFixed(1)}× less`, 'verdict win'];
-  if (x <= 0.9) return [`${(1 / x).toFixed(1)}× more`, 'verdict loss'];
-  return ['same', 'verdict'];
+/** "4.9×" and "less", "1.5×" and "more", or "same": JavaScript of the baseline over ours. */
+function Verdict({ x }: { x: number }) {
+  if (x >= 1.1) return <span className="verdict win"><b>{x.toFixed(1)}×</b><small>less</small></span>;
+  if (x <= 0.9) return <span className="verdict loss"><b>{(1 / x).toFixed(1)}×</b><small>more</small></span>;
+  return <span className="verdict"><b>same</b></span>;
 }
 
 const ROADMAP: [string, string, [string, string][]][] = [
@@ -82,8 +82,23 @@ const LIMITS: [string, string][] = [
 export default function Home() {
   const thermostat = examples.thermostat!;
   const scoreboard = examples.scoreboard!;
+  const sierpinski = examples.sierpinski!;
+  // Structured data for search engines: what this is, where the code is, who made it.
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: NAME,
+    description: DESCRIPTION,
+    url: `${SITE_URL}/`,
+    codeRepository: REPO,
+    programmingLanguage: ['TypeScript', 'JavaScript'],
+    runtimePlatform: 'React 19',
+    author: { '@type': 'Person', name: AUTHOR, url: AUTHOR_URL },
+    publisher: { '@type': 'Organization', name: ORG, url: ORG_URL },
+  };
   return (
     <main>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="hero">
         <div className="wrap">
           <a className="pill" href={REPO}>
@@ -110,7 +125,7 @@ export default function Home() {
               step="sweep"
               steps={120}
               interval={40}
-              playLabel="Drag both sliders"
+              playLabel="Simulate updates"
               title={<><b>Thermostat.tsx</b> &nbsp;Drag a slider in either build, and watch what renders.</>}
               sourceHtml={highlight(thermostat.source)}
             />
@@ -211,11 +226,32 @@ export default function Home() {
             step="play"
             steps={80}
             interval={120}
-            playLabel="Score and select"
+            playLabel="Simulate updates"
             title={<><b>Scoreboard.tsx</b> &nbsp;300 memoized rows</>}
           />
           <div className="notes">
             <CodeBlock title="Scoreboard.tsx" code={scoreboard.source} tall />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="triangle">
+        <div className="wrap">
+          <Head title="The triangle demo, in plain React">
+            The Sierpinski triangle was first shown for React Fiber’s time slicing, and fine-grained frameworks such as Solid
+            later rebuilt it to show they need none. Here it is as ordinary React: 729 dots, a scale that changes every frame, and
+            every dot’s number changing each second. Hover the dots.
+          </Head>
+          <DemoPanes
+            name="sierpinski"
+            step="driver"
+            steps={640}
+            interval={16}
+            playLabel="Simulate updates"
+            title={<><b>Sierpinski.tsx</b> &nbsp;1,822 components, a new scale every frame</>}
+          />
+          <div className="notes">
+            <CodeBlock title="Sierpinski.tsx" code={sierpinski.source} tall />
           </div>
         </div>
       </section>
@@ -241,8 +277,6 @@ export default function Home() {
               const rc = s.variants['react-compiler'].jsMs;
               const sig = s.variants['signals+react-compiler'].jsMs;
               const max = Math.max(react, rc, sig) * 1.18;
-              const [vsReact, vsReactClass] = verdict(react / sig);
-              const [vsRc, vsRcClass] = verdict(rc / sig);
               return (
                 <div className="bench-row" key={key}>
                   <span className="what">{label}</span>
@@ -251,8 +285,8 @@ export default function Home() {
                     <div className="bar" style={{ width: `${(rc / max) * 100}%` }} title="React Compiler"><span>{rc.toFixed(2)} ms</span></div>
                     <div className="bar ours" style={{ width: `${(sig / max) * 100}%` }} title={`React Compiler + ${NAME}`}><span>{sig.toFixed(2)} ms</span></div>
                   </div>
-                  <span className={vsReactClass}>{vsReact}</span>
-                  <span className={vsRcClass}>{vsRc}</span>
+                  <Verdict x={react / sig} />
+                  <Verdict x={rc / sig} />
                 </div>
               );
             })}

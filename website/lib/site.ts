@@ -4,3 +4,8 @@ export const AUTHOR = 'Sanket Sahu';
 export const AUTHOR_URL = 'https://x.com/sanketsahu';
 export const ORG = 'GeekyAnts';
 export const ORG_URL = 'https://geekyants.com';
+/** Where the site is published (GitHub Pages, under the repository's name). */
+export const SITE_URL = 'https://geekyants.github.io/react-signal-compiler';
+/** For search results and link previews: under 160 characters. */
+export const DESCRIPTION =
+  'A compiler that turns React useState into direct DOM updates where it is safe, and leaves the rest to React. No new APIs; it runs before React Compiler.';

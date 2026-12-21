@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { pageMetadata } from '@/lib/seo';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppBar } from '@/components/AppBar';
@@ -18,7 +19,12 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: { params: Promise<{ example: string }> }): Promise<Metadata> {
   const meta = exampleBySlug((await params).example);
-  return { title: meta ? `${meta.title} – Playground` : 'Playground' };
+  if (!meta) return { title: 'Playground' };
+  return pageMetadata({
+    path: `/playground/${meta.slug}/`,
+    title: `${meta.title} – Playground`,
+    description: `${meta.summary}, built with React Compiler alone and with ${NAME}. ${meta.intro}`,
+  });
 }
 
 export default async function ExamplePage({ params }: { params: Promise<{ example: string }> }) {

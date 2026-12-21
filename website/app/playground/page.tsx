@@ -2,9 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppBar } from '@/components/AppBar';
 import { EXAMPLES } from '@/lib/examples';
+import { pageMetadata } from '@/lib/seo';
 import { NAME } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Playground' };
+const description = `${EXAMPLES.length} React examples, each built with React Compiler alone and with ${NAME} in front, running side by side with re-render highlights and timing in your browser.`;
+
+export const metadata: Metadata = pageMetadata({ path: '/playground/', title: 'Playground', description });
 
 export default function PlaygroundHome() {
   return (
@@ -14,7 +17,7 @@ export default function PlaygroundHome() {
         <h1 className="page-title">Every example, built twice</h1>
         <p className="page-intro">
           Each example is compiled when this site is built: once with React Compiler alone, once with {NAME} in front of it.
-          Both run side by side in your browser, with renders highlighted as they happen. Interact with either build, stream
+          Both run side by side in your browser, with renders highlighted as they happen. Interact with either build, simulate
           updates through both, or time them, then read what the compiler decided and what it emitted.
         </p>
         <div className="cards">

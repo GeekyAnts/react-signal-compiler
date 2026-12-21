@@ -32,8 +32,10 @@ watch(page);
 await page.goto(base);
 console.log('home:', await page.title());
 console.log('static text in HTML:', readFileSync(join(out, 'index.html'), 'utf8').includes('Fine-grained updates for the React you already write'));
-for (const label of ['Drag both sliders', 'Score and select']) {
-  const button = page.locator(`button.btn:has-text("${label}")`);
+for (const demo of await page.locator('[data-demo]').evaluateAll((els) => els.map((el) => el.dataset.demo))) {
+  const label = demo;
+  const box = page.locator(`[data-demo="${demo}"]`);
+  const button = box.locator('.btn[aria-pressed]');
   await button.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   await button.click();
@@ -46,9 +48,10 @@ for (const label of ['Drag both sliders', 'Score and select']) {
     for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n++;
     return n;
   });
-  if (shots && label.startsWith('Drag')) await button.locator('xpath=../..').screenshot({ path: new URL('../shot-highlight.png', import.meta.url).pathname });
-  await page.waitForTimeout(label.startsWith('Drag') ? 4800 : 9800);
-  const box = button.locator('xpath=../..');
+  if (shots && demo === 'thermostat') await box.screenshot({ path: new URL('../shot-highlight.png', import.meta.url).pathname });
+  // The simulation stops by itself.
+  await page.waitForFunction((d) => document.querySelector(`[data-demo="${d}"] .btn[aria-pressed]`).getAttribute('aria-pressed') === 'false', demo, { timeout: 30000 });
+  await page.waitForTimeout(300);
   const counts = await box.locator('.pane-head button.metric b').allTextContents();
   const same = await box.locator('.pane-body').evaluateAll((els) => els[0].innerHTML === els[1].innerHTML);
   console.log(`  ${label}: ${counts.join(' vs ')} re-renders, panes ${same ? 'identical' : 'DIFFER'}, highlight pixels ${drawn}`);
@@ -66,7 +69,7 @@ for (const [href, title] of links) {
   await page.waitForURL(`**${href}`);
   await page.waitForSelector('.runner-panes .pane-body > div > *', { timeout: 10000 });
   await page.waitForTimeout(300);
-  await page.click('button:has-text("Timed test")');
+  await page.click('button:has-text("Simulate and time")');
   await page.waitForSelector('.result', { timeout: 30000 });
   const [vsRc, vsReact] = (await page.locator('.result b').allTextContents()).map((t) => t.replace(' JavaScript per update', ''));
   const counts = await page.locator('.runner-panes .pane-head button.metric b').allTextContents();

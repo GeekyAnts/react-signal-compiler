@@ -1,9 +1,12 @@
 import type { Metadata } from 'next';
 import { AppBar } from '@/components/AppBar';
 import { Editor } from '@/components/Editor';
+import { pageMetadata } from '@/lib/seo';
 import { NAME } from '@/lib/site';
 
-export const metadata: Metadata = { title: 'Compile your own – Playground' };
+const description = `Paste a React component, compile it with ${NAME} in your browser, and run it next to plain React with renders counted and highlighted.`;
+
+export const metadata: Metadata = pageMetadata({ path: '/playground/editor/', title: 'Compile your own – Playground', description });
 
 export default function EditorPage() {
   return (

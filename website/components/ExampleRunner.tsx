@@ -108,14 +108,14 @@ export function ExampleRunner({ name, step }: { name: string; step: Step }) {
   return (
     <section className="runner" aria-label="Both builds, running">
       <div className="stage-bar">
-        <span className="title">Interact with either build, or drive both</span>
+        <span className="title">Interact with either build, or simulate updates in both</span>
         <span className="spacer" />
         <HighlightToggle />
         <button type="button" className="btn sm" aria-pressed={streaming} disabled={!builds} onClick={() => setStreaming(!streaming)}>
-          {streaming ? 'Stop' : 'Stream updates'}
+          {streaming ? 'Stop simulating' : 'Simulate updates'}
         </button>
         <button type="button" className="btn sm" disabled={!builds || running} onClick={runTimed}>
-          {running ? 'Running…' : 'Timed test'}
+          {running ? 'Timing…' : 'Simulate and time'}
         </button>
       </div>
       <div className="runner-panes">

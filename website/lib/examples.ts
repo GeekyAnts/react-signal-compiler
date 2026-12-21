@@ -94,6 +94,14 @@ export const EXAMPLES: ExampleMeta[] = [
     intro: 'Each tick changes half the prices. With React Compiler alone every changed cell re-renders; with the signal build no component renders and each price and its colour are written directly.',
     step: 'driver',
   },
+  {
+    slug: 'sierpinski',
+    module: 'sierpinski',
+    title: 'Sierpinski triangle',
+    summary: '729 dots, a transform every frame',
+    intro: 'The triangle demo first shown for React Fiber’s time slicing and later rebuilt by fine-grained frameworks such as Solid, written as plain React: 1,093 triangle components ending in 729 dots. The scale changes every frame and every dot’s number each second; hover any dot. With React Compiler alone the demo re-renders every frame and all 1,822 components every second; with the signal build the scale is a style binding, the number reaches each dot as a signal, and nothing re-renders.',
+    step: 'driver',
+  },
 ];
 
 export const exampleBySlug = (slug: string) => EXAMPLES.find((e) => e.slug === slug);
