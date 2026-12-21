@@ -22,7 +22,10 @@ type Fiber = {
   stateNode: any;
 };
 
-type Entry = { nodes: Node[]; container: Element; label: string | null; color: string; start: number };
+type Entry = { nodes: Node[]; container: Element; label: string; color: string; start: number; write?: boolean };
+
+/** Elements React Signal Compiler wrote to without a render. */
+const WRITE = 'hsl(150 70% 55%)';
 
 /**
  * One live outline per component instance (or per written element): a new
@@ -171,7 +174,7 @@ function onMutations(records: MutationRecord[]): void {
     seen.add(node);
     const container = containerOf(node);
     if (!container || !container.hasAttribute('data-writes')) continue;
-    entries.set(node, { nodes: [node], container, label: null, color: 'hsl(150 70% 55%)', start: now });
+    entries.set(node, { nodes: [node], container, label: 'DOM update', color: WRITE, start: now, write: true });
   }
   schedule();
 }
@@ -221,6 +224,9 @@ function draw(): void {
   const now = performance.now();
   for (const [key, e] of entries) if (now - e.start > DURATION) entries.delete(key);
   ctx.font = '500 11px var(--font-mono), ui-monospace, monospace';
+  // DOM update labels drawn this frame, per pane: a few spaced-out labels
+  // explain the green outlines; one per updated cell would bury the content.
+  const tags = new Map<Element, { l: number; t: number; r: number; b: number }[]>();
   for (const e of entries.values()) {
     const r = rectOf(e.nodes);
     if (!r) continue;
@@ -232,15 +238,21 @@ function draw(): void {
     ctx.clip();
     ctx.globalAlpha = Math.max(0, alpha);
     ctx.strokeStyle = e.color;
-    ctx.lineWidth = e.label ? 1.5 : 1;
+    ctx.lineWidth = e.write ? 1 : 1.5;
     ctx.strokeRect(r.left + 0.5, r.top + 0.5, Math.max(0, r.width - 1), Math.max(0, r.height - 1));
-    if (e.label) {
-      ctx.fillStyle = e.color;
+    ctx.fillStyle = e.color;
+    if (!e.write) {
       ctx.globalAlpha = Math.max(0, alpha) * 0.08;
       ctx.fillRect(r.left, r.top, r.width, r.height);
       ctx.globalAlpha = Math.max(0, alpha);
-      const tw = ctx.measureText(e.label).width + 8;
-      const ly = r.top - 16 < box.top ? r.top : r.top - 16;
+    }
+    const tw = ctx.measureText(e.label).width + 8;
+    const ly = r.top - 16 < box.top ? r.top : r.top - 16;
+    const tag = { l: r.left, t: ly, r: r.left + tw, b: ly + 16 };
+    const placed = e.write ? (tags.get(e.container) ?? []) : null;
+    const crowded = placed !== null && (placed.length >= 6 || placed.some((o) => tag.l < o.r + 24 && tag.r + 24 > o.l && tag.t < o.b + 32 && tag.b + 32 > o.t));
+    if (!crowded) {
+      if (placed) tags.set(e.container, [...placed, tag]);
       ctx.fillRect(r.left, ly, tw, 16);
       ctx.fillStyle = '#0b0b0c';
       ctx.fillText(e.label, r.left + 4, ly + 11.5);

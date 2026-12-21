@@ -4,7 +4,7 @@ import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
 import { RenderHighlights } from '@/components/RenderHighlights';
-import { NAME } from '@/lib/site';
+import { AUTHOR, AUTHOR_URL, NAME, ORG } from '@/lib/site';
 import './globals.css';
 
 const sans = Inter({ subsets: ['latin'], variable: '--font-sans', display: 'swap' });
@@ -16,7 +16,11 @@ const description =
 export const metadata: Metadata = {
   title: { default: `${NAME} – fine-grained updates for the React you already write`, template: `%s – ${NAME}` },
   description,
+  authors: [{ name: AUTHOR, url: AUTHOR_URL }],
+  creator: AUTHOR,
+  publisher: ORG,
   openGraph: { title: NAME, description, type: 'website' },
+  twitter: { card: 'summary', creator: '@sanketsahu' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

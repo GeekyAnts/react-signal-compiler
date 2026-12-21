@@ -4,7 +4,7 @@ import { CodeBlock } from '@/components/CodeBlock';
 import { DemoPanes } from '@/components/DemoPanes';
 import { highlight } from '@/components/highlight';
 import { bench, examples } from '@/lib/data';
-import { NAME, REPO } from '@/lib/site';
+import { AUTHOR, AUTHOR_URL, NAME, ORG, ORG_URL, REPO } from '@/lib/site';
 
 function Head({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
@@ -46,6 +46,9 @@ const LIMITS: [string, string][] = [
   ['No time slicing for bindings', 'startTransition and Suspense cannot hold back a value written directly.'],
   ['Form values stay with React', 'value, checked and selected are tracked, never written directly.'],
   ['Timers read the latest value', 'A callback that fires later sees the current state, not the state of the render that created it.'],
+  ['Only useState is taken over', 'Redux, Zustand, Jotai, useReducer and context re-render as they do today. useState next to them is still compiled.'],
+  ['Code it cannot see', 'Uncompiled components get plain values, and a component that spreads its props never accepts signals.'],
+  ['Invisible to React’s tools', 'The Profiler does not show binding work, and react-dom’s flushSync does not flush bindings.'],
   ['Web only', 'Bindings write DOM nodes. React Native and Server Components are out of scope.'],
 ];
 
@@ -60,15 +63,19 @@ export default function Home() {
             <span className="dot" />
             Research prototype, open source on GitHub
           </a>
-          <h1>Fine-grained updates for the React you already write</h1>
+          <h1>{NAME}</h1>
+          <p className="subtitle">Fine-grained updates for the React you already write</p>
           <p className="lede">
-            <b>{NAME}</b> turns <code>useState</code> into direct DOM updates wherever that is safe, and leaves the rest to
+            A compiler that turns <code>useState</code> into direct DOM updates wherever that is safe, and leaves the rest to
             React. No new APIs. It runs before React Compiler.
           </p>
           <div className="actions">
             <a className="btn primary" href="#start">Get started</a>
             <Link className="btn" href="/playground/">Open the playground</Link>
           </div>
+          <p className="byline">
+            By <a href={AUTHOR_URL}>{AUTHOR}</a> at <a href={ORG_URL}>{ORG}</a>
+          </p>
           <p className="fineprint">An independent research project. Not affiliated with, or endorsed by, the React team or Meta.</p>
           <DemoPanes
               frame="window"
@@ -256,7 +263,7 @@ export default function Home() {
         <div className="wrap">
           <h2>Try it on your own components</h2>
           <p>
-            268 tests compare it with plain React after every interaction, but it is a research prototype, not on npm and not
+            273 tests compare it with plain React after every interaction, but it is a research prototype, not on npm and not
             ready for production. Paste a component into the playground and see what it decides.
           </p>
           <div className="actions">

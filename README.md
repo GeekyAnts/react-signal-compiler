@@ -15,7 +15,7 @@ This is the implementation of [SPEC.md](SPEC.md) (draft v0.1): milestones **M0**
 | M4 keyed lists | Done: `$For`, row components, props factories |
 | M5 tooling | Not started |
 
-**Correctness.** 268 tests. The main gate is differential: 20 fixture apps are compiled five ways (plain, signals, React Compiler, signals + React Compiler, signals with handler batching), driven through the same interaction script, and the DOM must match plain React after every step, with and without StrictMode, and after server rendering and hydration. SSR output must match byte for byte. React Compiler must optimize the signal compiler's output exactly as it optimizes the original (§15), and must compile every row component the compiler creates. Further tests check that typing in the middle of a controlled input keeps the caret, that errors thrown by bound expressions reach error boundaries, and that bound DOM and React-rendered DOM commit in the same task. Attribute and style writes are checked against React DOM itself in over 11,000 parity cases.
+**Correctness.** 273 tests. The main gate is differential: 21 fixture apps are compiled five ways (plain, signals, React Compiler, signals + React Compiler, signals with handler batching), driven through the same interaction script, and the DOM must match plain React after every step, with and without StrictMode, and after server rendering and hydration. SSR output must match byte for byte. React Compiler must optimize the signal compiler's output exactly as it optimizes the original (§15), and must compile every row component the compiler creates. Further tests check that typing in the middle of a controlled input keeps the caret, that errors thrown by bound expressions reach error boundaries, and that bound DOM and React-rendered DOM commit in the same task. Attribute and style writes are checked against React DOM itself in over 11,000 parity cases.
 
 **Performance** (React 19.3 + React Compiler 1.0 vs the same plus this compiler; production builds; Chromium headless; median of 5; JS from a main-thread trace):
 
@@ -51,7 +51,7 @@ By design, because React stays in charge of the tree:
 
 Not possible without React's help: making react-dom's `flushSync` flush bindings, and showing binding work in the Profiler.
 
-Not built yet: context, effect dependencies, `useReducer`, cross-module custom hooks, more list shapes (conditional callbacks, destructured items, lists stored in a variable, lists passed as children), shadow verification, the ESLint rules.
+Not built yet: context, effect dependencies, `useReducer`, external stores (Redux, Zustand, Jotai: their hooks re-render as usual, and `useState` in the same component is still compiled; the `stores` fixture checks this), cross-module custom hooks, more list shapes (conditional callbacks, destructured items, lists stored in a variable, lists passed as children), shadow verification, the ESLint rules.
 
 ## Layout
 

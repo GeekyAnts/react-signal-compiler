@@ -7,7 +7,7 @@ import { NAME, REPO } from '@/lib/site';
 export function Nav() {
   const inPlayground = usePathname().startsWith('/playground');
   return (
-    <header className="nav">
+    <header className={inPlayground ? 'nav full' : 'nav'}>
       <div className="nav-inner">
         <Link href="/" className="brand">
           <Logo size={22} />

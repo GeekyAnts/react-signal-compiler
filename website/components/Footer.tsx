@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Logo } from './Logo';
-import { NAME, REPO } from '@/lib/site';
+import { AUTHOR, AUTHOR_URL, NAME, ORG, ORG_URL, REPO } from '@/lib/site';
 
 export function Footer() {
   return (
@@ -12,8 +12,8 @@ export function Footer() {
             <span>{NAME}</span>
           </Link>
           <p>
-            An independent research project by GeekyAnts. Not affiliated with, sponsored by, or endorsed by Meta or the React
-            team. React is a trademark of Meta Platforms, Inc.
+            An independent research project by <a href={AUTHOR_URL}>{AUTHOR}</a> at <a href={ORG_URL}>{ORG}</a>. Not
+            affiliated with, sponsored by, or endorsed by Meta or the React team. React is a trademark of Meta Platforms, Inc.
           </p>
         </div>
         <div className="footer-col">
@@ -29,6 +29,11 @@ export function Footer() {
           <a href={`${REPO}/blob/main/SPEC.md`}>Technical spec</a>
           <a href={`${REPO}/blob/main/RESEARCH.md`}>Prior art</a>
           <a href={`${REPO}#what-it-cannot-do`}>Limits and differences</a>
+        </div>
+        <div className="footer-col">
+          <h4>People</h4>
+          <a href={AUTHOR_URL}>{AUTHOR} on X</a>
+          <a href={ORG_URL}>{ORG}</a>
         </div>
       </div>
     </footer>

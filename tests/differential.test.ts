@@ -216,6 +216,23 @@ const CASES: Case[] = [
       click('add'),
     ],
   },
+  {
+    // Store, reducer and context updates stay with React (and re-render); the
+    // useState next to them is still taken over.
+    name: 'stores',
+    steps: [
+      click('inc'), click('open'), click('inc'), click('rename'), click('inc'), click('open'),
+      click('up'), click('label'), click('up'), click('down'), click('label'),
+      click('theme'), click('open'), click('inc'), click('theme'),
+    ],
+    // store and theme go to Providers, which decline signals at run time
+    // (acceptsSignal), so App tracks them and re-renders when theme changes.
+    statuses: { Counter: { open: 'fine-grained' }, Steps: { label: 'fine-grained' }, App: { store: 'fine-grained', theme: 'fine-grained' } },
+    // App: mount + 2 theme changes. Counter: mount + 5 store updates + 2 theme
+    // changes; its 3 open toggles are bound. Steps: mount + 3 reducer moves +
+    // 2 re-renders of App; its 2 label changes are bound.
+    finalRenders: { App: 3, Counter: 8, Steps: 6 },
+  },
 ];
 
 afterEach(() => {
