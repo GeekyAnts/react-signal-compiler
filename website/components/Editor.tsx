@@ -14,6 +14,8 @@ import { CopyButton } from './CopyButton';
 import { highlight } from './highlight';
 import { fmtInt } from './run';
 import { ReportTable } from './ReportTable';
+import { HighlightToggle } from './RenderHighlights';
+import { renderedIn, watchWrites } from '@/lib/highlights';
 
 const STARTER = `import { useState } from 'react';
 
@@ -132,8 +134,15 @@ function evaluate(code: string, track: (name: string) => void): ComponentType {
   return App;
 }
 
-function LivePane({ title, ours, App, counter }: { title: string; ours?: boolean; App: ComponentType; counter: { count: number } }) {
+type Counter = { count: number; onRender?: () => void };
+
+function LivePane({ title, ours, App, counter }: { title: string; ours?: boolean; App: ComponentType; counter: Counter }) {
   const ref = useRef<HTMLDivElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  useEffect(() => (ours ? watchWrites(body.current!) : undefined), [ours]);
+  useEffect(() => {
+    counter.onRender = () => renderedIn(body.current);
+  }, [counter]);
   const [renders, setRenders] = useState(0);
   useEffect(() => {
     counter.count = 0;
@@ -150,12 +159,12 @@ function LivePane({ title, ours, App, counter }: { title: string; ours?: boolean
   return (
     <div className={ours ? 'pane ours' : 'pane'}>
       <div className="pane-head">
-        <span>{title}</span>
-        <span className="count">
+        <span className="name"><i />{title}</span>
+        <span className="metric">
           <b>{fmtInt(renders)}</b> renders
         </span>
       </div>
-      <div className="pane-body scroll editor-output">
+      <div ref={body} className="pane-body scroll editor-output" data-highlight="" data-writes={ours ? '' : undefined}>
         <div ref={ref} />
       </div>
     </div>
@@ -169,15 +178,19 @@ export function Editor() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [view, setView] = useState<'report' | 'output'>('report');
-  const counters = useRef({ plain: { count: 0 }, signals: { count: 0 } });
+  const counters = useRef<{ plain: Counter; signals: Counter }>({ plain: { count: 0 }, signals: { count: 0 } });
 
   const compileAndRun = async () => {
     setBusy(true);
     setError('');
     try {
       const result = await build(source);
-      const plain = evaluate(result.plain, () => void counters.current.plain.count++);
-      const signals = evaluate(result.signals, () => void counters.current.signals.count++);
+      const tick = (c: Counter) => () => {
+        c.count++;
+        c.onRender?.();
+      };
+      const plain = evaluate(result.plain, tick(counters.current.plain));
+      const signals = evaluate(result.signals, tick(counters.current.signals));
       setBuilt(result);
       setApps({ plain, signals });
     } catch (e) {
@@ -188,28 +201,31 @@ export function Editor() {
 
   return (
     <section className="editor">
-      <div className="codeblock">
-        <div className="codeblock-head">
+      <div className="panel">
+        <div className="panel-head">
           <label htmlFor="editor-source">App.tsx</label>
           <button type="button" onClick={() => setSource(STARTER)}>Reset</button>
         </div>
         <textarea id="editor-source" spellCheck={false} value={source} onChange={(e) => setSource(e.target.value)} />
       </div>
-      <div className="toolbar">
-        <button type="button" className="button primary compact" onClick={compileAndRun} disabled={busy}>
+      <div className="editor-actions">
+        <button type="button" className="btn primary" onClick={compileAndRun} disabled={busy}>
           {busy ? 'Compiling…' : 'Compile and run'}
         </button>
-        <span className="muted">Import from react only, and export your component as the default.</span>
+        <HighlightToggle />
+        <span>Import from react only, and export your component as the default.</span>
       </div>
       {error && <p className="error">{error}</p>}
       {apps && built && (
         <>
-          <div className="runner-panes">
-            <LivePane title="Plain React" App={apps.plain} counter={counters.current.plain} />
-            <LivePane title="React Signal Compiler" ours App={apps.signals} counter={counters.current.signals} />
+          <div className="runner">
+            <div className="runner-panes">
+              <LivePane title="Plain React" App={apps.plain} counter={counters.current.plain} />
+              <LivePane title="With React Signal Compiler" ours App={apps.signals} counter={counters.current.signals} />
+            </div>
           </div>
           <div className="codetabs">
-            <div className="tabs" role="tablist">
+            <div className="segmented" role="tablist">
               <button type="button" role="tab" aria-selected={view === 'report'} onClick={() => setView('report')}>
                 What the compiler decided
               </button>
@@ -220,8 +236,8 @@ export function Editor() {
             {view === 'report' ? (
               <ReportTable report={built.report} />
             ) : (
-              <div className="codeblock tall">
-                <div className="codeblock-head">
+              <div className="panel tall">
+                <div className="panel-head">
                   <span>after @react-signal-compiler/compiler</span>
                   <CopyButton text={built.shown} />
                 </div>

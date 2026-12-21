@@ -10,27 +10,30 @@ export function Sidebar() {
   useEffect(() => {
     document.querySelector('.sidebar a.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [path]);
-  const item = (href: string, title: string, summary: string) => {
+  const item = (href: string, title: string, glyph: string) => {
     const active = path === href.replace(/\/$/, '');
     return (
       <li key={href}>
         <Link href={href} aria-current={active ? 'page' : undefined} className={active ? 'active' : undefined}>
-          <b>{title}</b>
-          <span>{summary}</span>
+          <span className="glyph" aria-hidden="true">{glyph}</span>
+          {title}
         </Link>
       </li>
     );
   };
   return (
-    <aside className="sidebar" aria-label="Examples">
-      <nav>
-        <p className="sidebar-label">Start here</p>
-        <ul>{item('/playground/', 'Overview', 'What the playground shows')}</ul>
+    <aside className="sidebar" aria-label="Playground">
+      <div className="sidebar-group">
+        <ul>{item('/playground/', 'Overview', '◎')}</ul>
+      </div>
+      <div className="sidebar-group">
         <p className="sidebar-label">Examples</p>
-        <ul>{EXAMPLES.map((e) => item(`/playground/${e.slug}/`, e.title, e.summary))}</ul>
+        <ul>{EXAMPLES.map((e, i) => item(`/playground/${e.slug}/`, e.title, String(i + 1)))}</ul>
+      </div>
+      <div className="sidebar-group">
         <p className="sidebar-label">Your code</p>
-        <ul>{item('/playground/editor/', 'Compile your own', 'Paste a component, run both builds')}</ul>
-      </nav>
+        <ul>{item('/playground/editor/', 'Compile your own', '+')}</ul>
+      </div>
     </aside>
   );
 }

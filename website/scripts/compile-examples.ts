@@ -53,8 +53,38 @@ function countRenders({ types: t }: { types: any }) {
   };
 }
 
+/**
+ * Component.displayName = 'Component' after every top-level component, so
+ * the render highlights can name components after minification renames them.
+ */
+function nameComponents({ types: t }: { types: any }) {
+  return {
+    visitor: {
+      Program: {
+        exit(program: any) {
+          for (const stmt of program.get('body')) {
+            const decl = stmt.isExportNamedDeclaration() || stmt.isExportDefaultDeclaration() ? stmt.get('declaration') : stmt;
+            const names: string[] = [];
+            if (decl.isFunctionDeclaration() && /^[A-Z]/.test(decl.node.id?.name ?? '')) names.push(decl.node.id.name);
+            if (decl.isVariableDeclaration()) {
+              for (const d of decl.node.declarations) {
+                if (d.id.type === 'Identifier' && /^[A-Z]/.test(d.id.name) && d.init && /CallExpression|FunctionExpression|ArrowFunctionExpression/.test(d.init.type)) names.push(d.id.name);
+              }
+            }
+            for (const name of names) {
+              const label = name.replace(/\$+$/, '');
+              stmt.insertAfter(t.expressionStatement(t.assignmentExpression('=', t.memberExpression(t.identifier(name), t.identifier('displayName')), t.stringLiteral(label))));
+            }
+          }
+        },
+      },
+    },
+  };
+}
+
 async function compile(code: string, file: string, opts: { signals: boolean; rc: boolean; count?: boolean; keepJsx?: boolean }) {
   const plugins: PluginItem[] = [];
+  if (!opts.keepJsx) plugins.push(nameComponents);
   if (opts.count) plugins.push(countRenders);
   if (opts.signals) plugins.push([signalCompiler, {}]);
   if (opts.rc) plugins.push([reactCompiler, { target: '19' }]);

@@ -2,61 +2,18 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { CodeBlock } from '@/components/CodeBlock';
 import { DemoPanes } from '@/components/DemoPanes';
-import { Logo } from '@/components/Logo';
+import { highlight } from '@/components/highlight';
 import { bench, examples } from '@/lib/data';
 import { NAME, REPO } from '@/lib/site';
 
-function Section({ id, alt, title, lead, children }: { id?: string; alt?: boolean; title: string; lead: ReactNode; children?: ReactNode }) {
+function Head({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
-    <section id={id} className={alt ? 'section alt' : 'section'}>
-      <div className="section-inner">
-        <h2>{title}</h2>
-        <p className="lead">{lead}</p>
-        {children}
-      </div>
-    </section>
+    <div className="section-head">
+      <h2>{title}</h2>
+      {children && <p>{children}</p>}
+    </div>
   );
 }
-
-function Hero() {
-  return (
-    <section className="hero">
-      <Logo size={88} />
-      <h1>{NAME}</h1>
-      <p className="tagline">Fine-grained updates for the React you already write.</p>
-      <p className="intro">
-        A build step that turns <code>useState</code> into direct DOM updates wherever that is safe, and leaves everything
-        else to React. No new APIs to learn. It runs before React Compiler.
-      </p>
-      <div className="cta">
-        <a className="button primary" href="#start">Get started</a>
-        <Link className="button" href="/playground/">Open the playground</Link>
-      </div>
-      <p className="disclaimer">An independent research project. Not affiliated with, or endorsed by, the React team or Meta.</p>
-    </section>
-  );
-}
-
-const CASES: { title: string; examples: string[]; body: string; tone: 'bound' | 'passed' | 'react' }[] = [
-  {
-    tone: 'bound',
-    title: 'Written to the DOM',
-    examples: ['{temp}°C', "className={hot ? 'hot' : ''}", 'style={{ width }}'],
-    body: 'Text, attributes and style properties update in place. The component does not run.',
-  },
-  {
-    tone: 'passed',
-    title: 'Passed along as signals',
-    examples: ['<Meter value={load} />', 'items.map((item) => <Row key={item.id} … />)', '{count > 5 && <Badge />}'],
-    body: 'Props reach compiled children without re-rendering the parent, list rows get their item as a signal, and a condition re-renders only when it flips.',
-  },
-  {
-    tone: 'react',
-    title: 'Left to React',
-    examples: ['useEffect(…, [count])', '<input value={query} />', '{open ? <A /> : <B />}'],
-    body: 'Effect dependencies, form values, elements chosen by a value: that state stays useState, in that component only, and behaves exactly as before.',
-  },
-];
 
 const BENCH: [string, string][] = [
   ['list-select', 'Select a row in a list of 1,000'],
@@ -69,54 +26,6 @@ const BENCH: [string, string][] = [
   ['list-plain-parent', 'Edit rows when the list itself is not compiled'],
   ['list-replace', 'Replace all 1,000 rows'],
 ];
-
-function Benchmarks() {
-  return (
-    <Section
-      id="benchmarks"
-      title="Measured against React Compiler"
-      lead={
-        <>
-          The same apps, built with React 19.3 and React Compiler 1.0, with and without {NAME}. JavaScript time per
-          update, median of {bench.rounds} runs in Chromium. It is faster where an update touches little of the page, and
-          slower where the page is being built.
-        </>
-      }
-    >
-      <div className="bench">
-        {BENCH.map(([key, label]) => {
-          const s = bench.suites.find((x) => x.name === key);
-          if (!s) return null;
-          const rc = s.variants['react-compiler'].jsMs;
-          const sig = s.variants['signals+react-compiler'].jsMs;
-          const max = Math.max(rc, sig);
-          const x = s.jsSpeedup;
-          const verdict = x >= 1.1 ? `${x.toFixed(1)}× less` : x <= 0.9 ? `${(1 / x).toFixed(1)}× more` : 'same';
-          return (
-            <div className="bench-row" key={key}>
-              <div className="bench-label">
-                <span>{label}</span>
-                <b className={x >= 1.1 ? 'win' : x <= 0.9 ? 'loss' : ''}>{verdict}</b>
-              </div>
-              <div className="bars">
-                <div className="bar rc" style={{ width: `${(rc / max) * 100}%` }}><span>{rc.toFixed(2)} ms</span></div>
-                <div className="bar sig" style={{ width: `${(sig / max) * 100}%` }}><span>{sig.toFixed(2)} ms</span></div>
-              </div>
-            </div>
-          );
-        })}
-        <div className="legend">
-          <span><i className="rc" /> React Compiler</span>
-          <span><i className="sig" /> React Compiler + {NAME}</span>
-        </div>
-      </div>
-      <p className="small">
-        New rows pay for React’s elements and for their own bindings, so creating UI costs more. Layout and paint are the
-        same in every build and often take most of a frame. <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a>.
-      </p>
-    </Section>
-  );
-}
 
 const VITE = `// vite.config.ts
 import { defineConfig } from 'vite';
@@ -145,146 +54,215 @@ export default function Home() {
   const scoreboard = examples.scoreboard!;
   return (
     <main>
-      <Hero />
-
-      <Section
-        title="Write the React you already write"
-        lead={
-          <>
-            This is an ordinary component: some state, a value derived from it, an event handler. Drag either slider. With
-            React Compiler alone, the component re-renders on every change. With {NAME} it renders once, and each change
-            writes only the text, the class and the width it affects.
-          </>
-        }
-      >
-        <div className="example">
-          <CodeBlock title="Thermostat.tsx" code={thermostat.source} />
-          <DemoPanes name="thermostat" step="sweep" steps={120} interval={40} playLabel="Drag both sliders for me" />
-        </div>
-      </Section>
-
-      <Section
-        alt
-        id="how"
-        title="Your component, compiled"
-        lead={
-          <>
-            The compiler keeps your component and changes where its state goes. A value that only reaches text, attributes
-            or styles becomes a signal, and the elements it reaches get bindings. The virtual DOM still receives the current
-            value, so React and the page never disagree.
-          </>
-        }
-      >
-        <div className="compare">
-          <CodeBlock title="What you write" code={thermostat.source} />
-          <CodeBlock title={`What ${NAME} emits`} code={thermostat.signals} tall />
-        </div>
-        <div className="notes">
-          <div>
-            <h3>Signals, not re-renders</h3>
-            <p><code>useState</code> becomes <code>useSignalState</code>, and <code>hot</code> becomes a computed value.</p>
+      <section className="hero">
+        <div className="wrap">
+          <a className="pill" href={REPO}>
+            <span className="dot" />
+            Research prototype, open source on GitHub
+          </a>
+          <h1>Fine-grained updates for the React you already write</h1>
+          <p className="lede">
+            <b>{NAME}</b> turns <code>useState</code> into direct DOM updates wherever that is safe, and leaves the rest to
+            React. No new APIs. It runs before React Compiler.
+          </p>
+          <div className="actions">
+            <a className="btn primary" href="#start">Get started</a>
+            <Link className="btn" href="/playground/">Open the playground</Link>
           </div>
-          <div>
-            <h3>Bindings for what changes</h3>
-            <p><code>useBind</code> writes the reading, the class and the width, with React DOM’s own rules.</p>
+          <p className="fineprint">An independent research project. Not affiliated with, or endorsed by, the React team or Meta.</p>
+          <DemoPanes
+              frame="window"
+              name="thermostat"
+              step="sweep"
+              steps={120}
+              interval={40}
+              playLabel="Drag both sliders"
+              title={<><b>Thermostat.tsx</b> &nbsp;Drag a slider in either build, and watch what renders.</>}
+              sourceHtml={highlight(thermostat.source)}
+            />
+        </div>
+      </section>
+
+      <section className="section" id="how">
+        <div className="wrap">
+          <Head title="Your component, compiled">
+            The compiler keeps your component and changes where its state goes. A value that only reaches text, attributes or
+            styles becomes a signal, and the elements it reaches get bindings. The virtual DOM still receives the current value,
+            so React and the page never disagree.
+          </Head>
+          <div className="split">
+            <CodeBlock title="What you write" code={thermostat.source} />
+            <CodeBlock title={`What ${NAME} emits`} code={thermostat.signals} tall />
           </div>
-          <div>
-            <h3>Handlers see a snapshot</h3>
-            <p>Reads in handlers return the committed value, so <code>setTemp(temp + 1)</code> behaves exactly as in React.</p>
+          <div className="columns notes">
+            <div>
+              <span className="tag">useSignalState</span>
+              <h3>Signals, not re-renders</h3>
+              <p>State becomes a signal, and <code>hot</code> a computed value. Changing it no longer runs the component.</p>
+            </div>
+            <div>
+              <span className="tag">useBind</span>
+              <h3>Bindings for what changes</h3>
+              <p>The reading, the class and the width are written directly, with React DOM’s own rules for each.</p>
+            </div>
+            <div>
+              <span className="tag">peek()</span>
+              <h3>Handlers see a snapshot</h3>
+              <p>Reads in handlers return the committed value, so <code>setTemp(temp + 1)</code> behaves exactly as in React.</p>
+            </div>
           </div>
         </div>
-      </Section>
+      </section>
 
-      <Section
-        title="React stays in charge"
-        lead={
-          <>
-            Every read of every piece of state is classified at build time. Where a value can be served without a render, it
-            is. Where it can’t, the compiler steps aside. Nothing changes in how you write components.
-          </>
-        }
-      >
-        <div className="cases">
-          {CASES.map((c) => (
-            <div key={c.title} className={`case ${c.tone}`}>
-              <h3>{c.title}</h3>
+      <section className="section">
+        <div className="wrap">
+          <Head title="React stays in charge">
+            Every read of every piece of state is classified at build time. Where a value can be served without a render, it is.
+            Where it can’t, the compiler steps aside, for that state in that component only.
+          </Head>
+          <div className="columns">
+            <div>
+              <span className="tag">bound</span>
+              <h3>Written to the DOM</h3>
+              <p>Text, attributes and style properties update in place. The component does not run.</p>
               <ul>
-                {c.examples.map((e) => (
-                  <li key={e}><code>{e}</code></li>
-                ))}
+                <li><code>{'{temp}°C'}</code></li>
+                <li><code>{"className={hot ? 'hot' : ''}"}</code></li>
+                <li><code>{'style={{ width }}'}</code></li>
               </ul>
-              <p>{c.body}</p>
             </div>
-          ))}
-        </div>
-      </Section>
-
-      <Section
-        alt
-        title="Lists that update row by row"
-        lead={
-          <>
-            A keyed <code>map()</code> becomes a list whose rows receive their item as a signal. Scoring touches the rows
-            whose score changed; selecting touches two rows’ class. Adding, removing and moving rows is still React’s job.
-          </>
-        }
-      >
-        <div className="example">
-          <CodeBlock title="Scoreboard.tsx" code={scoreboard.source} tall />
-          <DemoPanes name="scoreboard" step="play" steps={80} interval={120} playLabel="Score and select for me" />
-        </div>
-      </Section>
-
-      <Benchmarks />
-
-      <Section
-        alt
-        id="start"
-        title="Add it to your build"
-        lead={
-          <>
-            One plugin, in front of React Compiler. Server rendering produces the same HTML, and hydration attaches the
-            bindings afterwards. The packages are not on npm yet; clone the repository to try it.
-          </>
-        }
-      >
-        <div className="compare">
-          <CodeBlock title="vite.config.ts" code={VITE} />
-          <CodeBlock title="Terminal" code={CLONE} plain />
-        </div>
-        <ul className="checks">
-          <li>React 19 on the web</li>
-          <li>Babel 8, through Vite or your own config</li>
-          <li>React Compiler optional, recommended</li>
-          <li>Opt out anywhere with <code>'use no signals'</code></li>
-          <li>See every decision with <code>report: 'summary'</code></li>
-        </ul>
-      </Section>
-
-      <Section title="Know the limits" lead={<>It keeps React in charge of the tree, so some things stay out of reach. These are the ones to know first.</>}>
-        <div className="limits">
-          {LIMITS.map(([t, b]) => (
-            <div key={t}>
-              <h3>{t}</h3>
-              <p>{b}</p>
+            <div>
+              <span className="tag">passed along</span>
+              <h3>Handed over as signals</h3>
+              <p>Props reach compiled children without re-rendering the parent; list rows get their item as a signal.</p>
+              <ul>
+                <li><code>{'<Meter value={load} />'}</code></li>
+                <li><code>{'items.map((item) => <Row … />)'}</code></li>
+                <li><code>{'{count > 5 && <Badge />}'}</code></li>
+              </ul>
             </div>
-          ))}
+            <div>
+              <span className="tag">left to React</span>
+              <h3>Exactly as before</h3>
+              <p>Effect dependencies, form values and elements chosen by a value stay useState and re-render as usual.</p>
+              <ul>
+                <li><code>{'useEffect(…, [count])'}</code></li>
+                <li><code>{'<input value={query} />'}</code></li>
+                <li><code>{'{open ? <A /> : <B />}'}</code></li>
+              </ul>
+            </div>
+          </div>
         </div>
-        <p className="small">
-          <a href={`${REPO}#what-it-cannot-do`}>Everything it can’t do, and every known difference from React</a>.
-        </p>
-      </Section>
+      </section>
 
-      <section className="tryit">
-        <Logo size={56} />
-        <h2>Try it on your own components</h2>
-        <p>
-          It is a research prototype: 268 tests compare it with plain React after every interaction, but it is not on npm
-          and not ready for production. Paste a component into the playground and see what it decides.
-        </p>
-        <div className="cta">
-          <Link className="button primary" href="/playground/editor/">Compile your own component</Link>
-          <a className="button" href={REPO}>View on GitHub</a>
+      <section className="section" id="lists">
+        <div className="wrap">
+          <Head title="Lists that update row by row">
+            A keyed <code>map()</code> becomes a list whose rows receive their item as a signal. Scoring touches the rows whose
+            score changed; selecting touches two rows’ class. Adding, removing and moving rows is still React’s job.
+          </Head>
+          <DemoPanes
+            name="scoreboard"
+            step="play"
+            steps={80}
+            interval={120}
+            playLabel="Score and select"
+            title={<><b>Scoreboard.tsx</b> &nbsp;300 memoized rows</>}
+          />
+          <div className="notes">
+            <CodeBlock title="Scoreboard.tsx" code={scoreboard.source} tall />
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="benchmarks">
+        <div className="wrap">
+          <Head title="Measured against React Compiler">
+            The same apps, built with React 19.3 and React Compiler 1.0, with and without {NAME}. JavaScript per update, median of{' '}
+            {bench.rounds} runs in Chromium. Faster where an update touches little of the page; slower where the page is being built.
+          </Head>
+          <div className="bench">
+            {BENCH.map(([key, label]) => {
+              const s = bench.suites.find((x) => x.name === key);
+              if (!s) return null;
+              const rc = s.variants['react-compiler'].jsMs;
+              const sig = s.variants['signals+react-compiler'].jsMs;
+              const max = Math.max(rc, sig) * 1.18;
+              const x = s.jsSpeedup;
+              const verdict = x >= 1.1 ? `${x.toFixed(1)}× less` : x <= 0.9 ? `${(1 / x).toFixed(1)}× more` : 'same';
+              return (
+                <div className="bench-row" key={key}>
+                  <span className="what">{label}</span>
+                  <div className="bars">
+                    <div className="bar" style={{ width: `${(rc / max) * 100}%` }}><span>{rc.toFixed(2)} ms</span></div>
+                    <div className="bar ours" style={{ width: `${(sig / max) * 100}%` }}><span>{sig.toFixed(2)} ms</span></div>
+                  </div>
+                  <span className={x >= 1.1 ? 'verdict win' : x <= 0.9 ? 'verdict loss' : 'verdict'}>{verdict}</span>
+                </div>
+              );
+            })}
+          </div>
+          <div className="bench-key">
+            <span><i />React Compiler</span>
+            <span><i className="ours" />React Compiler + {NAME}</span>
+          </div>
+          <p className="bench-note">
+            New rows pay for React’s elements and for their own bindings, so creating UI costs more. Layout and paint are the same
+            in every build and often take most of a frame. <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a>
+          </p>
+        </div>
+      </section>
+
+      <section className="section" id="start">
+        <div className="wrap">
+          <Head title="One plugin, in front of React Compiler">
+            Server rendering produces the same HTML, and hydration attaches the bindings afterwards. The packages are not on npm
+            yet; clone the repository to try it.
+          </Head>
+          <div className="split">
+            <CodeBlock title="vite.config.ts" code={VITE} />
+            <CodeBlock title="Terminal" code={CLONE} plain />
+          </div>
+          <ul className="checks">
+            <li>React 19 on the web</li>
+            <li>Babel 8, through Vite or your own config</li>
+            <li>React Compiler optional, recommended</li>
+            <li>Opt out anywhere with <code>'use no signals'</code></li>
+            <li>See every decision with <code>report: 'summary'</code></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="section" id="limits">
+        <div className="wrap">
+          <Head title="What it won’t do">
+            It keeps React in charge of the tree, so some things stay out of reach. These are the ones to know first.
+          </Head>
+          <div className="limits">
+            {LIMITS.map(([t, b]) => (
+              <div key={t}>
+                <h3>{t}</h3>
+                <p>{b}</p>
+              </div>
+            ))}
+          </div>
+          <p className="bench-note">
+            <a href={`${REPO}#what-it-cannot-do`}>Everything it can’t do, and every known difference from React</a>
+          </p>
+        </div>
+      </section>
+
+      <section className="closing">
+        <div className="wrap">
+          <h2>Try it on your own components</h2>
+          <p>
+            268 tests compare it with plain React after every interaction, but it is a research prototype, not on npm and not
+            ready for production. Paste a component into the playground and see what it decides.
+          </p>
+          <div className="actions">
+            <Link className="btn primary" href="/playground/editor/">Compile your own component</Link>
+            <a className="btn" href={REPO}>View on GitHub</a>
+          </div>
         </div>
       </section>
     </main>

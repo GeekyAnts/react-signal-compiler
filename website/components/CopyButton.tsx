@@ -6,6 +6,7 @@ export function CopyButton({ text }: { text: string }) {
   return (
     <button
       type="button"
+      className="copy"
       onClick={() =>
         navigator.clipboard?.writeText(text).then(
           () => {

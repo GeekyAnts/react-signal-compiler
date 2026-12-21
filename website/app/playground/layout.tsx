@@ -3,9 +3,9 @@ import { Sidebar } from '@/components/Sidebar';
 
 export default function PlaygroundLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="playground">
+    <div className="app">
       <Sidebar />
-      <main className="playground-main">{children}</main>
+      <main className="app-main">{children}</main>
     </div>
   );
 }

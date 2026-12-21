@@ -16,15 +16,15 @@ export function CodeTabs({ tabs }: { tabs: CodeTab[] }) {
   const tab = tabs.find((t) => t.key === active)!;
   return (
     <div className="codetabs">
-      <div className="tabs" role="tablist">
+      <div className="segmented" role="tablist">
         {tabs.map((t) => (
           <button key={t.key} type="button" role="tab" aria-selected={t.key === active} onClick={() => setActive(t.key)}>
             {t.label}
           </button>
         ))}
       </div>
-      <div className="codeblock tall">
-        <div className="codeblock-head">
+      <div className="panel tall">
+        <div className="panel-head">
           <span>{tab.file}</span>
           <CopyButton text={tab.text} />
         </div>

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { AppBar } from '@/components/AppBar';
 import { EXAMPLES } from '@/lib/examples';
 import { NAME } from '@/lib/site';
 
@@ -8,26 +9,28 @@ export const metadata: Metadata = { title: 'Playground' };
 export default function PlaygroundHome() {
   return (
     <>
-      <header className="page-head">
-        <p className="eyebrow">Playground</p>
-        <h1>Every example, built twice</h1>
+      <AppBar />
+      <div className="app-content">
+        <h1 className="page-title">Every example, built twice</h1>
         <p className="page-intro">
-          Each example below is compiled when this site is built: once with React Compiler alone, once with {NAME} in
-          front of it. Both builds run side by side in your browser. Interact with either one, stream updates, or run a
-          timed test, and read exactly what the compiler decided and emitted.
+          Each example is compiled when this site is built: once with React Compiler alone, once with {NAME} in front of it.
+          Both run side by side in your browser, with renders highlighted as they happen. Interact with either build, stream
+          updates through both, or time them, then read what the compiler decided and what it emitted.
         </p>
-      </header>
-      <div className="cards">
-        {EXAMPLES.map((e) => (
-          <Link key={e.slug} href={`/playground/${e.slug}/`} className="card">
-            <b>{e.title}</b>
-            <span>{e.summary}</span>
+        <div className="cards">
+          {EXAMPLES.map((e, i) => (
+            <Link key={e.slug} href={`/playground/${e.slug}/`} className="card">
+              <span className="glyph">{String(i + 1).padStart(2, '0')}</span>
+              <b>{e.title}</b>
+              <span>{e.summary}</span>
+            </Link>
+          ))}
+          <Link href="/playground/editor/" className="card">
+            <span className="glyph">+</span>
+            <b>Compile your own</b>
+            <span>Paste a component and run both builds</span>
           </Link>
-        ))}
-        <Link href="/playground/editor/" className="card ours">
-          <b>Compile your own</b>
-          <span>Paste a component and run both builds</span>
-        </Link>
+        </div>
       </div>
     </>
   );

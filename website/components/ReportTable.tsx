@@ -21,8 +21,8 @@ function verdict(s: Report['components'][number]['signals'][number]): [string, s
     if (s.source === 'prop') return ['accepts a signal', 'good'];
     return s.reads.some((r) => r.kind === 'tracked') ? ['signal, tracked narrowly', 'good'] : ['signal', 'good'];
   }
-  if (s.status === 'unread') return ['never read', 'muted'];
-  return ['stays useState', 'react'];
+  if (s.status === 'unread') return ['never read', ''];
+  return ['stays useState', ''];
 }
 
 /** What the compiler decided for each piece of state, read by read. */
@@ -55,7 +55,7 @@ export function ReportTable({ report }: { report: Report }) {
                   <code>{s.name}</code>
                   {s.source !== 'state' && <small>{s.source}</small>}
                 </td>
-                <td><span className={`tag ${tone}`}>{label}</span></td>
+                <td><span className={`status ${tone}`}>{label}</span></td>
                 <td className="reads">
                   {s.reads.map((r, i) => (
                     <span key={i}>{r.kind === 'deopt' ? `line ${r.line}: ${r.reason} (${r.rule})` : `line ${r.line}: ${KIND[r.kind] ?? r.kind}`}</span>

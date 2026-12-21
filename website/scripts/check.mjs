@@ -23,7 +23,7 @@ const browser = await chromium.launch();
 const errors = [];
 const watch = (page) => {
   page.on('pageerror', (e) => errors.push(`${page.url()}: ${e.message}`));
-  page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && errors.push(`${page.url()}: ${m.text().slice(0, 240)}`));
+  page.on('console', (m) => (m.type() === 'error' || m.type() === 'warning') && !m.text().includes('willReadFrequently') && errors.push(`${page.url()}: ${m.text().slice(0, 240)}`));
 };
 
 // Landing page
@@ -31,17 +31,27 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 watch(page);
 await page.goto(base);
 console.log('home:', await page.title());
-console.log('static text in HTML:', readFileSync(join(out, 'index.html'), 'utf8').includes('Write the React you already write'));
-for (const label of ['Drag both sliders for me', 'Score and select for me']) {
-  const button = page.locator(`button.play:has-text("${label}")`);
+console.log('static text in HTML:', readFileSync(join(out, 'index.html'), 'utf8').includes('Fine-grained updates for the React you already write'));
+for (const label of ['Drag both sliders', 'Score and select']) {
+  const button = page.locator(`button.btn:has-text("${label}")`);
   await button.scrollIntoViewIfNeeded();
   await page.waitForTimeout(400);
   await button.click();
-  await page.waitForTimeout(label.startsWith('Drag') ? 5400 : 10400);
-  const box = button.locator('xpath=..');
-  const counts = await box.locator('.count b').allTextContents();
+  await page.waitForTimeout(700);
+  // While it plays, the overlay should be drawing outlines.
+  const drawn = await page.evaluate(() => {
+    const c = document.querySelector('canvas.highlights');
+    const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 16) if (d[i] > 0) n++;
+    return n;
+  });
+  if (shots && label.startsWith('Drag')) await button.locator('xpath=../..').screenshot({ path: new URL('../shot-highlight.png', import.meta.url).pathname });
+  await page.waitForTimeout(label.startsWith('Drag') ? 4800 : 9800);
+  const box = button.locator('xpath=../..');
+  const counts = await box.locator('.pane-head button.metric b').allTextContents();
   const same = await box.locator('.pane-body').evaluateAll((els) => els[0].innerHTML === els[1].innerHTML);
-  console.log(`  ${label}: ${counts.join(' vs ')} re-renders, panes ${same ? 'identical' : 'DIFFER'}`);
+  console.log(`  ${label}: ${counts.join(' vs ')} re-renders, panes ${same ? 'identical' : 'DIFFER'}, highlight pixels ${drawn}`);
 }
 if (shots) await page.screenshot({ path: new URL('../shot-home.png', import.meta.url).pathname, fullPage: true });
 
@@ -49,19 +59,19 @@ if (shots) await page.screenshot({ path: new URL('../shot-home.png', import.meta
 await page.click('nav a:has-text("Playground")');
 await page.waitForURL(/\/playground\/$/);
 console.log('playground index cards:', await page.locator('.card').count());
-const links = await page.locator('.sidebar a').evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.querySelector('b').textContent]));
+const links = await page.locator('.sidebar a').evaluateAll((as) => as.map((a) => [a.getAttribute('href'), a.lastChild.textContent]));
 for (const [href, title] of links) {
   if (!/\/playground\/[a-z-]+\/$/.test(href) || href.endsWith('/editor/')) continue;
   await page.click(`.sidebar a[href="${href}"]`);
   await page.waitForURL(`**${href}`);
   await page.waitForSelector('.runner-panes .pane-body > div > *', { timeout: 10000 });
   await page.waitForTimeout(300);
-  await page.click('button:has-text("Run a timed test")');
+  await page.click('button:has-text("Timed test")');
   await page.waitForSelector('.result', { timeout: 30000 });
-  const result = (await page.locator('.result b').textContent()).replace(' per update, in your browser', '');
-  const counts = await page.locator('.pane-stats button.stat b').allTextContents();
+  const result = (await page.locator('.result b').textContent()).replace(' per update', '');
+  const counts = await page.locator('.runner-panes .pane-head button.metric b').allTextContents();
   const same = await page.locator('.runner-panes .pane-body').evaluateAll((els) => els[0].innerHTML === els[1].innerHTML);
-  const active = await page.locator('.sidebar a.active b').textContent();
+  const active = await page.locator('.sidebar a.active').evaluate((a) => a.lastChild.textContent);
   console.log(`  ${title.padEnd(16)} ${result.padEnd(28)} re-renders ${counts.join(' vs ').padEnd(14)} panes ${same ? 'identical' : 'DIFFER'}${active === title ? '' : ' (sidebar not active!)'}`);
 }
 if (shots) await page.screenshot({ path: new URL('../shot-example.png', import.meta.url).pathname, fullPage: true });
@@ -71,8 +81,8 @@ await page.click('.sidebar a:has-text("Compile your own")');
 await page.waitForURL('**/playground/editor/');
 await page.click('button:has-text("Compile and run")');
 await page.waitForSelector('.runner-panes .pane', { timeout: 30000 });
-await page.locator('.runner-panes .pane').nth(1).locator('button').first().click();
-await page.locator('.runner-panes .pane').nth(0).locator('button').first().click();
+await page.locator('.runner-panes .pane').nth(1).locator('.pane-body button').first().click();
+await page.locator('.runner-panes .pane').nth(0).locator('.pane-body button').first().click();
 await page.waitForTimeout(500);
 console.log('editor:', (await page.locator('.runner-panes .pane-head').allTextContents()).join(' | '), '| report rows', await page.locator('table.report tbody tr').count());
 if (shots) await page.screenshot({ path: new URL('../shot-editor.png', import.meta.url).pathname, fullPage: true });

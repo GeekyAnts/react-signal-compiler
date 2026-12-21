@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { Inter, JetBrains_Mono } from 'next/font/google';
 import { Footer } from '@/components/Footer';
 import { Nav } from '@/components/Nav';
+import { RenderHighlights } from '@/components/RenderHighlights';
 import { NAME } from '@/lib/site';
 import './globals.css';
 
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <Nav />
         {children}
         <Footer />
+        <RenderHighlights />
       </body>
     </html>
   );
