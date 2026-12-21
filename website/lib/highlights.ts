@@ -5,12 +5,11 @@
 // they render. Elements marked data-writes also show DOM changes that no
 // render caused (React Signal Compiler's bindings) in green.
 //
-// It does not use React DevTools' global hook: once React DOM connects to
-// that hook it does extra work on every update, which would skew the timings
-// shown next to the highlights. Instead, the examples' render counters say
-// when something rendered, and after the commit the fiber tree is read from
-// the root's container (React keeps it on a __reactContainer$ property) and
-// walked for the components that ran.
+// It does not use React DevTools' global hook, so it needs no script ahead of
+// React and leaves the hook to the real extension. Instead, the examples'
+// render counters say when something rendered, and after the commit the
+// fiber tree is read from the root's container (React keeps it on a
+// __reactContainer$ property) and walked for the components that ran.
 
 type Fiber = {
   tag: number;
