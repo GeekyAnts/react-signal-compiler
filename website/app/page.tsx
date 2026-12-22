@@ -4,6 +4,8 @@ import { CodeBlock } from '@/components/CodeBlock';
 import { DemoPanes } from '@/components/DemoPanes';
 import { UpdateDiagram } from '@/components/UpdateDiagram';
 import { BenchChart, type BenchRow } from '@/components/BenchChart';
+import { Bolt } from '@/components/Icons';
+import { fmtX } from '@/lib/verdict';
 import { highlight } from '@/components/highlight';
 import { bench, examples } from '@/lib/data';
 import { AUTHOR, AUTHOR_URL, BASE_PATH, DESCRIPTION, NAME, ORG, ORG_URL, REPO, SITE_URL } from '@/lib/site';
@@ -38,6 +40,9 @@ const BENCH_ROWS: BenchRow[] = BENCH.flatMap(([key, title, detail]) => {
   const v = s.variants;
   return [{ key, title, detail, react: v.react.jsMs, rc: v['react-compiler'].jsMs, ours: v['signals+react-compiler'].jsMs }];
 });
+
+/** The biggest win against React Compiler: the hero's figure, the same as the benchmark card's title. */
+const BEST = Math.max(...BENCH_ROWS.map((r) => r.rc / r.ours));
 
 const VITE = `// vite.config.ts
 import { defineConfig } from 'vite';
@@ -118,6 +123,11 @@ export default function Home() {
           </a>
           <h1>{NAME}</h1>
           <p className="subtitle">Fine-grained updates for the React you already write</p>
+          <a className="hero-stat" href="#benchmarks">
+            <Bolt size={18} />
+            Up to {fmtX(BEST)} less JavaScript per update than React Compiler
+            <span aria-hidden="true">→</span>
+          </a>
           <p className="lede">
             A compiler that turns <code>useState</code> into direct DOM updates wherever that is safe, and leaves the rest to
             React. No new APIs. It runs before React Compiler.
@@ -140,6 +150,28 @@ export default function Home() {
               title={<><b>Thermostat.tsx</b> &nbsp;Drag a slider in either build, and watch what renders.</>}
               sourceHtml={highlight(thermostat.source)}
             />
+        </div>
+      </section>
+
+      <section className="section" id="benchmarks">
+        <div className="wrap">
+          <Head title="Measured against React and React Compiler">
+            The same apps, built three ways with React 19.3: plain React, React Compiler 1.0, and React Compiler with {NAME} in
+            front. JavaScript per update, median of {bench.rounds} runs in Chromium. Faster where an update touches little of the
+            page; slower where the page is being built.
+          </Head>
+          <BenchChart
+            rows={BENCH_ROWS}
+            subtitle={`Against React Compiler alone · React 19.3 · median of ${bench.rounds} runs in Chromium`}
+          />
+          <p className="bench-note">
+            Plain React is the same source with no compiler; the list’s rows use memo, as a tuned app would. React Compiler alone
+            helps most on the large component. New rows pay for React’s elements and for their own bindings, so creating UI costs
+            more. Layout and paint are the same in every build and often take most of a frame. The two balls rows were measured a
+            day later than the rest, after a compiler change that affects only them.{' '}
+            <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a> ·{' '}
+            <a href={`${BASE_PATH}/benchmark.png`} download>Download this chart as an image</a>
+          </p>
         </div>
       </section>
 
@@ -264,28 +296,6 @@ export default function Home() {
           <div className="notes">
             <CodeBlock title="Sierpinski.tsx" code={sierpinski.source} tall />
           </div>
-        </div>
-      </section>
-
-      <section className="section" id="benchmarks">
-        <div className="wrap">
-          <Head title="Measured against React and React Compiler">
-            The same apps, built three ways with React 19.3: plain React, React Compiler 1.0, and React Compiler with {NAME} in
-            front. JavaScript per update, median of {bench.rounds} runs in Chromium. Faster where an update touches little of the
-            page; slower where the page is being built.
-          </Head>
-          <BenchChart
-            rows={BENCH_ROWS}
-            subtitle={`Against React Compiler alone · React 19.3 · median of ${bench.rounds} runs in Chromium`}
-          />
-          <p className="bench-note">
-            Plain React is the same source with no compiler; the list’s rows use memo, as a tuned app would. React Compiler alone
-            helps most on the large component. New rows pay for React’s elements and for their own bindings, so creating UI costs
-            more. Layout and paint are the same in every build and often take most of a frame. The two balls rows were measured a
-            day later than the rest, after a compiler change that affects only them.{' '}
-            <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a> ·{' '}
-            <a href={`${BASE_PATH}/benchmark.png`} download>Download this chart as an image</a>
-          </p>
         </div>
       </section>
 

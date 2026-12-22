@@ -18,8 +18,8 @@ export function Footer() {
         </div>
         <div className="footer-col">
           <h2>Product</h2>
-          <Link href="/#how">How it works</Link>
           <Link href="/#benchmarks">Benchmarks</Link>
+          <Link href="/#how">How it works</Link>
           <Link href="/#start">Get started</Link>
           <Link href="/#roadmap">Roadmap</Link>
           <Link href="/playground/">Playground</Link>
