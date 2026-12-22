@@ -239,14 +239,13 @@ function C({
   const [qty$, setQty] = useSignalState(1);
   const subtotal$ = useComputed(() => readProp(items).reduce((s, i) => s + i.price * qty$.get(), 0));
   const total$ = useComputed(() => subtotal$.get() * (1 + readProp(tax)));
-  const big$ = useComputed(() => total$.get() > 100);
   const [_e, _b] = useBind([{
     "#0": () => total$.get().toFixed(2),
     "#1": () => subtotal$.get(),
-    className: () => big$.get() ? 'big' : '',
+    className: () => total$.get() > 100 ? 'big' : '',
     $layout: [0, "s", 1, "s"]
   }]);
-  return <p className={bound(_e, big$.peek() ? 'big' : '')} onClick={() => setQty(qty$.peek() + 1)} ref={_b}>{bound(_e, total$.peek().toFixed(2))} ({bound(_e, subtotal$.peek())})</p>;
+  return <p className={bound(_e, total$.peek() > 100 ? 'big' : '')} onClick={() => setQty(qty$.peek() + 1)} ref={_b}>{bound(_e, total$.peek().toFixed(2))} ({bound(_e, subtotal$.peek())})</p>;
 }
 markSignalAware(C, ["items", "tax"]);"
 `;
@@ -264,6 +263,37 @@ function C() {
   return <button onClick={inc} onDoubleClick={() => setN(n$.peek() + 2)}>+</button>;
 }
 markSignalAware(C);"
+`;
+
+exports[`bindable reads > folds a cheap derived value read once by a binding into it; keeps computeds otherwise 1`] = `
+"import { useComputed, readProp, useBind, peekProp, bound, useSignalState, markSignalAware } from "@react-signal-compiler/react";
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+function C({
+  ball,
+  frame
+}) {
+  const [n$, setN] = useSignalState(0);
+  const twice$ = useComputed(() => n$.get() * 2);
+  const sum$ = useComputed(() => [n$.get(), n$.get()].reduce((a, b) => a + b, 0));
+  const memo$ = useComputed(() => n$.get() + 1);
+  const [_e, _b] = useBind([{
+    "style:transform": () => \`translate(\${(readProp(ball).x + readProp(frame) * readProp(ball).speed) % 100}px)\`,
+    "style:width": () => Math.round(n$.get() / 3),
+    title: () => String(twice$.get()),
+    "#0": () => twice$.get(),
+    "#1": () => sum$.get(),
+    "#2": () => memo$.get(),
+    className: () => twice$.get() > 4 ? 'big' : '',
+    $layout: [0, "s", 1, "s", 2]
+  }]);
+  return <div style={{
+    transform: bound(_e, \`translate(\${(peekProp(ball).x + peekProp(frame) * peekProp(ball).speed) % 100}px)\`),
+    width: bound(_e, Math.round(n$.peek() / 3))
+  }} className={bound(_e, twice$.peek() > 4 ? 'big' : '')} title={bound(_e, String(twice$.peek()))} onClick={() => setN(n$.peek() + 1)} ref={_b}>
+            {bound(_e, twice$.peek())} {bound(_e, sum$.peek())} {bound(_e, memo$.peek())}
+          </div>;
+}
+markSignalAware(C, ["ball", "frame"]);"
 `;
 
 exports[`bindable reads > merges the user ref through useBind 1`] = `

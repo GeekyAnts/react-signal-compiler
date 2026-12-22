@@ -217,6 +217,23 @@ const CASES: Case[] = [
     ],
   },
   {
+    // Single-use derived values folded into their bindings stay right across
+    // re-renders (open) and keyed remounts (epoch) under React Compiler too.
+    name: 'folded',
+    steps: [
+      click('inc'), click('inc'), click('open'), click('inc'), click('remount'), click('inc'),
+      click('open'), click('dec'), click('remount'), click('dec'), click('inc'), click('remount'),
+    ],
+    statuses: {
+      App: {
+        n: 'fine-grained', open: 'render-tracked', epoch: 'render-tracked',
+        pct: 'fine-grained', cls: 'fine-grained', label: 'fine-grained', doubled: 'fine-grained', big: 'fine-grained', rounded: 'fine-grained', names: 'fine-grained',
+      },
+    },
+    // Mount, 2 open toggles, 3 remounts; the 7 changes to n are bound.
+    finalRenders: { App: 6 },
+  },
+  {
     // Store, reducer and context updates stay with React (and re-render); the
     // useState next to them is still taken over.
     name: 'stores',

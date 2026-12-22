@@ -118,7 +118,7 @@ export function formatReport(report: FileReport): string {
   for (const c of report.components) {
     const parts = c.signals.map((s) => {
       if (s.status === 'fine-grained') {
-        const what = s.source === 'prop' ? 'prop, accepts a signal' : 'bound';
+        const what = s.source === 'prop' ? 'prop, accepts a signal' : s.folded ? 'folded into its binding' : 'bound';
         return `${s.name} → ${what} (${s.reads.length} site${s.reads.length === 1 ? '' : 's'})`;
       }
       if (s.status === 'unread') return `${s.name} → left as useState (never read)`;

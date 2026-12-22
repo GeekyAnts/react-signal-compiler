@@ -66,6 +66,8 @@ export interface SignalReport {
   source: 'state' | 'derived' | 'prop';
   status: 'fine-grained' | 'render-tracked' | 'forced' | 'unread';
   reads: ReadReport[];
+  /** A derived value written straight into its one binding, with no computed of its own. */
+  folded?: boolean;
 }
 
 export interface ComponentReport {
@@ -115,6 +117,13 @@ interface Source {
   init?: NodePath<Expr>;
   /** derived from useMemo: a demoted one keeps useMemo and deopts what it reads (R8). */
   memo?: boolean;
+  /**
+   * derived, read once and only by a DOM binding, and cheap to evaluate: no
+   * computed of its own. Its expression is written into that binding and into
+   * the element's render value, and the const goes away (one reactive node
+   * instead of two).
+   */
+  folded?: boolean;
   /** prop: its name on the props object, and a literal destructuring default. */
   propKey?: string;
   propDefault?: Expr | null;
@@ -308,6 +317,11 @@ export function analyzeComponent(ctx: CompileContext, found: FoundComponent, row
     if (d.fineGrained && readsAny(d.init!, fineNames)) fineNames.add(d.name);
     else d.fineGrained = false;
   }
+  for (const d of derived) {
+    if (!d.fineGrained || d.memo) continue;
+    const real = d.reads.filter((r) => r.read.kind !== 'type');
+    if (real.length === 1 && FOLDABLE_READS.has(real[0]!.read.kind) && isCheap(d.init!)) d.folded = true;
+  }
 
   for (const s of sources) {
     const real = s.reads.filter((r) => r.read.kind !== 'type');
@@ -317,6 +331,7 @@ export function analyzeComponent(ctx: CompileContext, found: FoundComponent, row
       name: s.name,
       source: s.kind,
       status: s.forced ? 'forced' : real.length === 0 ? 'unread' : s.fineGrained ? 'fine-grained' : 'render-tracked',
+      ...(s.folded ? { folded: true } : {}),
       reads: s.reads.map(({ ref, read }) => ({
         kind: read.kind,
         ...(read.kind === 'deopt' ? { rule: read.rule, reason: read.reason } : {}),
@@ -680,6 +695,38 @@ function findDerived(comp: Component): Source[] {
     }
   });
   return derived;
+}
+
+/** Reads of a derived value that can take its expression in place of a computed. */
+const FOLDABLE_READS = new Set<Read['kind']>(['attr', 'style', 'content', 'textNode']);
+
+/**
+ * Cheap enough to evaluate twice instead of caching: operators, property
+ * reads, conditionals and templates, plus Math functions and toFixed. No other
+ * calls, no functions, no assignments.
+ */
+function isCheap(init: NodePath<Expr>): boolean {
+  let cheap = true;
+  const visit = (p: NodePath) => {
+    if (p.isFunction() || p.isNewExpression() || p.isTaggedTemplateExpression() || p.isAwaitExpression() || p.isYieldExpression() || p.isAssignmentExpression() || p.isUpdateExpression()) {
+      cheap = false;
+    } else if (p.isCallExpression() || p.isOptionalCallExpression()) {
+      const callee = p.node.callee;
+      const isMath = callee.type === 'MemberExpression' && callee.object.type === 'Identifier' && callee.object.name === 'Math' && !p.scope.getBinding('Math');
+      const isToFixed = callee.type === 'MemberExpression' && !callee.computed && callee.property.type === 'Identifier' && callee.property.name === 'toFixed';
+      if (!(isMath && !(callee as BabelTypes.MemberExpression).computed) && !isToFixed) cheap = false;
+    }
+  };
+  visit(init);
+  if (cheap) {
+    init.traverse({
+      enter(p) {
+        visit(p);
+        if (!cheap) p.stop();
+      },
+    });
+  }
+  return cheap;
 }
 
 function isHookMember(callee: NodePath<BabelTypes.MemberExpression>): boolean {
@@ -1467,7 +1514,7 @@ function emit(comp: Component, sources: Source[]): ComponentReport[][] {
 
   const signalOf = new Map<BabelTypes.Node, Source>();
   for (const s of fine) {
-    if (s.kind !== 'prop') s.signalName = signalNameFor(s.name, scope);
+    if (s.kind !== 'prop' && !s.folded) s.signalName = signalNameFor(s.name, scope);
     for (const { ref } of s.reads) signalOf.set(ref.node, s);
   }
   /** A tracked (get) or untracked (peek) read of a fine-grained source. */
@@ -1534,9 +1581,18 @@ function emit(comp: Component, sources: Source[]): ComponentReport[][] {
     cloneReplacing(t, expr, (n) => {
       if (n.type === 'Identifier') {
         const s = signalOf.get(n);
+        if (s?.folded) return cloneWithGet(s.init!.node);
         return s ? member(s, 'get') : null;
       }
       return selector(n);
+    }) as Expr;
+  /** The committed value of an expression, for a render value: every source peeked. */
+  const cloneWithPeek = (expr: Expr): Expr =>
+    cloneReplacing(t, expr, (n) => {
+      if (n.type !== 'Identifier') return null;
+      const s = signalOf.get(n);
+      if (s?.folded) return cloneWithPeek(s.init!.node);
+      return s ? member(s, 'peek') : null;
     }) as Expr;
   const computedOf = (expr: Expr) => t.callExpression(runtime.get('useComputed'), [t.arrowFunctionExpression([], cloneWithGet(expr))]);
   const constDecl = (id: BabelTypes.Identifier | BabelTypes.ArrayPattern, init: Expr) =>
@@ -1614,7 +1670,7 @@ function emit(comp: Component, sources: Source[]): ComponentReport[][] {
 
   // Derived values (R5): their computeds, cloned before anything is mutated.
   const derivedInits = new Map<Source, Expr>();
-  for (const s of fine) if (s.kind === 'derived') derivedInits.set(s, computedOf(s.init!.node));
+  for (const s of fine) if (s.kind === 'derived' && !s.folded) derivedInits.set(s, computedOf(s.init!.node));
 
   // 2. Hook declarations, built from the untouched expressions. Each goes
   // before the top-level statement that holds its element (so the element can
@@ -1763,7 +1819,7 @@ function emit(comp: Component, sources: Source[]): ComponentReport[][] {
   for (const { ref, s } of peekRefs) {
     const parent = ref.parentPath;
     if (parent?.isObjectProperty() && parent.node.shorthand) parent.node.shorthand = false;
-    ref.replaceWith(member(s, 'peek'));
+    ref.replaceWith(s.folded ? cloneWithPeek(s.init!.node) : member(s, 'peek'));
   }
   const textLeaf = (s: Expr) =>
     t.jsxElement(
@@ -1818,7 +1874,7 @@ function emit(comp: Component, sources: Source[]): ComponentReport[][] {
       s.call!.node.callee = runtime.get('useSignalState');
       const pattern = s.declarator!.node.id as BabelTypes.ArrayPattern;
       pattern.elements[0] = t.identifier(s.signalName);
-    } else if (s.kind === 'derived') {
+    } else if (s.kind === 'derived' && !s.folded) {
       s.declarator!.node.id = t.identifier(s.signalName);
       s.declarator!.node.init = derivedInits.get(s)!;
     }
@@ -1859,6 +1915,9 @@ function emit(comp: Component, sources: Source[]): ComponentReport[][] {
     if (anchor) anchor.insertBefore(nodes);
     else comp.body.pushContainer('body', nodes);
   }
+  // Folded derived values live on in their binding: their consts go (after
+  // the hooks, which are anchored to the original statements).
+  for (const s of fine) if (s.folded) s.declarator!.remove();
 
   // 7. Optionally commit signal updates synchronously at the end of host
   // event handlers (§6.4; see Options.batchHandlers for why it is opt-in).

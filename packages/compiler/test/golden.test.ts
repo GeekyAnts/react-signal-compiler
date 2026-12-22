@@ -106,6 +106,31 @@ describe('bindable reads', () => {
     expect(r.reads.qty).toEqual(['derived', 'snapshot']);
   });
 
+  it('folds a cheap derived value read once by a binding into it; keeps computeds otherwise', () => {
+    const r = compile(`
+      function C({ ball, frame }) {
+        const [n, setN] = useState(0);
+        const x = (ball.x + frame * ball.speed) % 100;
+        const pct = Math.round(n / 3);
+        const twice = n * 2;
+        const sum = [n, n].reduce((a, b) => a + b, 0);
+        const memo = useMemo(() => n + 1, [n]);
+        const big = twice > 4 ? 'big' : '';
+        return (
+          <div style={{ transform: \`translate(\${x}px)\`, width: pct }} className={big} title={String(twice)} onClick={() => setN(n + 1)}>
+            {twice} {sum} {memo}
+          </div>
+        );
+      }`);
+    expect(r.code).toMatchSnapshot();
+    const folded = Object.fromEntries(r.report.components[0].signals.map((s: any) => [s.name, !!s.folded]));
+    // x and pct: one style read each, cheap. big: one class read, reads a computed.
+    // twice: read three times. sum: has a callback. memo: useMemo stays a computed.
+    expect(folded).toEqual({ ball: false, frame: false, n: false, x: true, pct: true, twice: false, sum: false, memo: false, big: true });
+    expect(r.code).not.toMatch(/const (x|pct|big)\b/);
+    expect(r.code).toMatch(/const twice\$ = useComputed/);
+  });
+
   it('R5 demotes a derived const with a render-path read; what it reads is tracked narrowly', () => {
     const r = compile(`
       function C() {
