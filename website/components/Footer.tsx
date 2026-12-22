@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { Logo } from './Logo';
-import { AUTHOR, AUTHOR_URL, NAME, ORG, ORG_URL, REPO } from '@/lib/site';
+import { AUTHOR, AUTHOR_URL, NAME, ORG, ORG_URL, REACT_SCAN, REPO } from '@/lib/site';
 
 export function Footer() {
   return (
@@ -14,6 +14,9 @@ export function Footer() {
           <p>
             An independent research project by <a href={AUTHOR_URL}>{AUTHOR}</a> at <a href={ORG_URL}>{ORG}</a>. Not
             affiliated with, sponsored by, or endorsed by Meta or the React team. React is a trademark of Meta Platforms, Inc.
+          </p>
+          <p>
+            Render highlights in the style of <a href={REACT_SCAN}>React Scan</a> by Aiden Bai.
           </p>
         </div>
         <div className="footer-col">

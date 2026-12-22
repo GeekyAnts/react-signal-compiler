@@ -4,6 +4,8 @@ export const AUTHOR = 'Sanket Sahu';
 export const AUTHOR_URL = 'https://x.com/sanketsahu';
 export const ORG = 'GeekyAnts';
 export const ORG_URL = 'https://geekyants.com';
+/** The render highlights are modelled on React Scan, by Aiden Bai. */
+export const REACT_SCAN = 'https://github.com/aidenybai/react-scan';
 /** Where the site is published (GitHub Pages, under the repository's name). */
 export const SITE_URL = 'https://geekyants.github.io/react-signal-compiler';
 /** For search results and link previews: under 160 characters. */

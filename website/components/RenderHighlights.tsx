@@ -18,7 +18,7 @@ export function useHighlights(): [boolean, (on: boolean) => void] {
 export function HighlightToggle() {
   const [on, set] = useHighlights();
   return (
-    <button type="button" role="switch" aria-checked={on} className="switch" onClick={() => set(!on)}>
+    <button type="button" role="switch" aria-checked={on} className="switch" title="Highlights in the style of React Scan by Aiden Bai" onClick={() => set(!on)}>
       <span className="switch-track" aria-hidden="true" />
       Highlight renders
     </button>

@@ -6,7 +6,7 @@ import { timings } from '@/lib/data';
 import { EXAMPLES } from '@/lib/examples';
 import { verdict } from '@/lib/verdict';
 import { pageMetadata } from '@/lib/seo';
-import { NAME } from '@/lib/site';
+import { NAME, REACT_SCAN } from '@/lib/site';
 
 const description = `${EXAMPLES.length} React examples, each built with React Compiler alone and with ${NAME} in front, running side by side with re-render highlights and timing in your browser.`;
 
@@ -20,7 +20,8 @@ export default function PlaygroundHome() {
         <h1 className="page-title">Every example, built twice</h1>
         <p className="page-intro">
           Each example is compiled when this site is built: once with React Compiler alone, once with {NAME} in front of it.
-          Both run side by side in your browser, with renders highlighted as they happen. Interact with either build, simulate
+          Both run side by side in your browser, with renders highlighted as they happen, in the style of{' '}
+          <a href={REACT_SCAN} className="link">React Scan</a>. Interact with either build, simulate
           updates through both, or time them, then read what the compiler decided and what it emitted.
         </p>
         <div className="cards">
