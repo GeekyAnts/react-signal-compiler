@@ -79,6 +79,8 @@ node --experimental-strip-types bench/profile.ts list-replace   # top functions 
 pnpm --filter website dev                             # the website, locally
 BASE_PATH=/react-signal-compiler pnpm --filter website build   # static export into website/out
 node website/scripts/check.mjs --shots                # drive the export in Chromium: demos, every example, editor, phone
+node website/scripts/timings.mjs                      # every example's timed test, 3 loads each, into website/data/timings.json
+node website/scripts/bench-image.mjs                  # the benchmark card as website/public/benchmark.png, for sharing
 node --experimental-strip-types tests/helpers/show.ts list      # print a fixture's compiled output
 pnpm --dir examples/ops-console dev                   # the example app
 ```

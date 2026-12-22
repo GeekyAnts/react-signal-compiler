@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppBar } from '@/components/AppBar';
+import { VerdictIcon } from '@/components/Icons';
+import { timings } from '@/lib/data';
 import { EXAMPLES } from '@/lib/examples';
+import { verdict } from '@/lib/verdict';
 import { pageMetadata } from '@/lib/seo';
 import { NAME } from '@/lib/site';
 
@@ -21,19 +24,44 @@ export default function PlaygroundHome() {
           updates through both, or time them, then read what the compiler decided and what it emitted.
         </p>
         <div className="cards">
-          {EXAMPLES.map((e, i) => (
-            <Link key={e.slug} href={`/playground/${e.slug}/`} className="card">
-              <span className="glyph">{String(i + 1).padStart(2, '0')}</span>
-              <b>{e.title}</b>
-              <span>{e.summary}</span>
-            </Link>
-          ))}
+          {EXAMPLES.map((e, i) => {
+            const t = timings.examples[e.slug];
+            const v = t && verdict(t.rc, t.signals);
+            const vReact = t && verdict(t.react, t.signals);
+            return (
+              <Link key={e.slug} href={`/playground/${e.slug}/`} className="card">
+                <span className="glyph">{String(i + 1).padStart(2, '0')}</span>
+                <b>{e.title}</b>
+                <span>{e.summary}</span>
+                {v && vReact && (
+                  <span className={`card-x ${v.kind}`}>
+                    <strong>
+                      <VerdictIcon kind={v.kind} size={18} />
+                      {v.kind === 'same' ? 'Same' : v.x}
+                    </strong>
+                    <span>
+                      {v.kind === 'same' ? 'JS as React Compiler' : `${v.word} JS than React Compiler`}
+                      <small>{vReact.kind === 'same' ? 'same as plain React' : `${vReact.x} ${vReact.word} than plain React`}</small>
+                    </span>
+                  </span>
+                )}
+              </Link>
+            );
+          })}
           <Link href="/playground/editor/" className="card">
             <span className="glyph">+</span>
             <b>Compile your own</b>
             <span>Paste a component and run both builds</span>
           </Link>
         </div>
+        {timings.date && (
+          <p className="cards-note">
+            JavaScript per update with {NAME} in front of React Compiler, from each example’s timed test: {timings.browser} on an{' '}
+            {timings.machine}, {new Date(timings.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. These time
+            updates only: building new UI costs more with {NAME}, as the <Link href="/#benchmarks" className="link">benchmarks</Link> show.
+            Every example page runs the same test in your browser.
+          </p>
+        )}
       </div>
     </>
   );

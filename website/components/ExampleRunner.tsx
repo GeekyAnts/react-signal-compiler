@@ -7,21 +7,40 @@ import { pauseHighlights } from '@/lib/highlights';
 import { Pane, useBothMounted } from './DemoPanes';
 import { FrameStatsLine, RunModePicker, runs, useFrameStats, type RunMode } from './FrameStats';
 import { HighlightToggle, useHighlights } from './RenderHighlights';
+import type { Timing } from '@/lib/data';
+import { verdict, type Kind } from '@/lib/verdict';
+import { VerdictIcon } from './Icons';
 import { VARIANTS, fmtInt, fmtMs, mountHidden, stepOnce, timedBatch, timedStep, useExample, type Build, type Variant } from './run';
 
 type Timed = 'react' | Variant;
 
-/** "2.10× less" or "1.30× more": JavaScript of the baseline over ours. */
+/** "4.1× less", "1.3× more" or "About the same", and its class: JavaScript of the baseline over ours. */
 function compare(base: number, ours: number): [string, string] {
-  const x = base / ours;
-  const text = x >= 1 ? `${x.toFixed(2)}× less` : `${(1 / x).toFixed(2)}× more`;
-  return [text, x >= 1.1 ? 'win' : x <= 0.9 ? 'loss' : ''];
+  const v = verdict(base, ours);
+  return v.kind === 'same' ? ['About the same', ''] : [`${v.x} ${v.word}`, v.kind];
+}
+
+/** A comparison's figure, with its icon: lightning for less JavaScript, an hourglass for more. */
+function Figure({ base, ours, suffix = '' }: { base: number; ours: number; suffix?: string }) {
+  const [text, cls] = compare(base, ours);
+  return (
+    <b className={cls}>
+      <VerdictIcon kind={(cls || 'same') as Kind} />
+      {text}
+      {suffix}
+    </b>
+  );
+}
+
+/** What the timed test measured when the site was built, shown until you run your own. */
+export interface Measured extends Timing {
+  where: string;
 }
 
 const idle = () => new Promise<void>((r) => ('requestIdleCallback' in window ? requestIdleCallback(() => r(), { timeout: 500 }) : setTimeout(r, 50)));
 const mean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-export function ExampleRunner({ name, step, height }: { name: string; step: Step; height?: number }) {
+export function ExampleRunner({ name, step, height, measured }: { name: string; step: Step; height?: number; measured?: Measured }) {
   const builds = useExample(name);
   const [ready, mountedOne] = useBothMounted(builds);
   const els = useRef<Partial<Record<Variant, HTMLElement | null>>>({});
@@ -108,8 +127,6 @@ export function ExampleRunner({ name, step, height }: { name: string; step: Step
     setRunning(false);
   };
 
-  const [vsRc, vsRcClass] = result ? compare(result.rc, result.signals) : ['', ''];
-  const [vsReact, vsReactClass] = result ? compare(result.react, result.signals) : ['', ''];
   return (
     <section className="runner" aria-label="Both builds, running">
       <div className="stage-bar">
@@ -134,15 +151,30 @@ export function ExampleRunner({ name, step, height }: { name: string; step: Step
         ))}
       </div>
       <FrameStatsLine live={stats.live} last={stats.last} mode={mode} highlighting={highlighting} />
-      {result && (
-        <div className="result">
+      {!result && measured && (
+        <div className="result measured">
           <div className="result-figures">
             <div>
-              <b className={vsRcClass}>{vsRc} JavaScript per update</b>
+              <Figure base={measured.rc} ours={measured.signals} suffix=" JavaScript per update" />
+              <small>than React Compiler alone ({fmtMs(measured.rc)} → {fmtMs(measured.signals)})</small>
+            </div>
+            <div>
+              <Figure base={measured.react} ours={measured.signals} />
+              <small>than plain React ({fmtMs(measured.react)} → {fmtMs(measured.signals)})</small>
+            </div>
+          </div>
+          <span>Measured with this page’s timed test when the site was built ({measured.where}). Simulate and time to measure in your own browser.</span>
+        </div>
+      )}
+      {result && (
+        <div className="result" data-react={result.react} data-rc={result.rc} data-signals={result.signals} data-n={result.n}>
+          <div className="result-figures">
+            <div>
+              <Figure base={result.rc} ours={result.signals} suffix=" JavaScript per update" />
               <small>than React Compiler alone ({fmtMs(result.rc)} → {fmtMs(result.signals)})</small>
             </div>
             <div>
-              <b className={vsReactClass}>{vsReact}</b>
+              <Figure base={result.react} ours={result.signals} />
               <small>than plain React ({fmtMs(result.react)} → {fmtMs(result.signals)})</small>
             </div>
           </div>

@@ -3,9 +3,10 @@ import Link from 'next/link';
 import { CodeBlock } from '@/components/CodeBlock';
 import { DemoPanes } from '@/components/DemoPanes';
 import { UpdateDiagram } from '@/components/UpdateDiagram';
+import { BenchChart, type BenchRow } from '@/components/BenchChart';
 import { highlight } from '@/components/highlight';
 import { bench, examples } from '@/lib/data';
-import { AUTHOR, AUTHOR_URL, DESCRIPTION, NAME, ORG, ORG_URL, REPO, SITE_URL } from '@/lib/site';
+import { AUTHOR, AUTHOR_URL, BASE_PATH, DESCRIPTION, NAME, ORG, ORG_URL, REPO, SITE_URL } from '@/lib/site';
 
 function Head({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
@@ -16,17 +17,25 @@ function Head({ title, children }: { title: ReactNode; children?: ReactNode }) {
   );
 }
 
-const BENCH: [string, string][] = [
-  ['list-select', 'Select a row in a list of 1,000'],
-  ['drag', 'Drag a card among 300'],
-  ['dashboard', 'Clock and progress bar in a large component'],
-  ['form', 'Type into a 200-field form'],
-  ['list-update', 'Edit 100 of 1,000 rows'],
-  ['ticker', 'Live prices in a 2,500-cell table'],
-  ['list-swap', 'Swap two rows'],
-  ['list-plain-parent', 'Edit rows when the list itself is not compiled'],
-  ['list-replace', 'Replace all 1,000 rows'],
+/** Benchmark suites in the order shown: suite, what it does, and its scale. */
+const BENCH: [string, string, string][] = [
+  ['list-select', 'Select a row', 'in a list of 1,000'],
+  ['drag', 'Drag a card', 'among 300 cards'],
+  ['dashboard', 'Tick a dashboard', 'a clock in one large component'],
+  ['form', 'Type into a form', 'of 200 fields'],
+  ['list-update', 'Edit 100 rows', 'in a list of 1,000'],
+  ['ticker', 'Stream live prices', 'into a 2,500-cell table'],
+  ['list-swap', 'Swap two rows', 'in a list of 1,000'],
+  ['list-plain-parent', 'Edit 100 rows', 'when the list is not compiled'],
+  ['list-replace', 'Replace every row', '1,000 new rows'],
 ];
+
+const BENCH_ROWS: BenchRow[] = BENCH.flatMap(([key, title, detail]) => {
+  const s = bench.suites.find((x) => x.name === key);
+  if (!s) return [];
+  const v = s.variants;
+  return [{ key, title, detail, react: v.react.jsMs, rc: v['react-compiler'].jsMs, ours: v['signals+react-compiler'].jsMs }];
+});
 
 const VITE = `// vite.config.ts
 import { defineConfig } from 'vite';
@@ -40,13 +49,6 @@ const CLONE = `git clone ${REPO}.git
 cd react-signal-compiler
 pnpm install
 pnpm test`;
-
-/** "4.9×" and "less", "1.5×" and "more", or "same": JavaScript of the baseline over ours. */
-function Verdict({ x }: { x: number }) {
-  if (x >= 1.1) return <span className="verdict win"><b>{x.toFixed(1)}×</b><small>less</small></span>;
-  if (x <= 0.9) return <span className="verdict loss"><b>{(1 / x).toFixed(1)}×</b><small>more</small></span>;
-  return <span className="verdict"><b>same</b></span>;
-}
 
 const ROADMAP: [string, string, [string, string][]][] = [
   ['Built', 'done', [
@@ -263,44 +265,16 @@ export default function Home() {
             front. JavaScript per update, median of {bench.rounds} runs in Chromium. Faster where an update touches little of the
             page; slower where the page is being built.
           </Head>
-          <div className="bench">
-            <div className="bench-row bench-head" aria-hidden="true">
-              <span />
-              <span />
-              <span className="verdict">vs React</span>
-              <span className="verdict">vs React Compiler</span>
-            </div>
-            {BENCH.map(([key, label]) => {
-              const s = bench.suites.find((x) => x.name === key);
-              if (!s) return null;
-              const react = s.variants.react.jsMs;
-              const rc = s.variants['react-compiler'].jsMs;
-              const sig = s.variants['signals+react-compiler'].jsMs;
-              const max = Math.max(react, rc, sig) * 1.18;
-              return (
-                <div className="bench-row" key={key}>
-                  <span className="what">{label}</span>
-                  <div className="bars">
-                    <div className="bar plain" style={{ width: `${(react / max) * 100}%` }} title="React"><span>{react.toFixed(2)} ms</span></div>
-                    <div className="bar" style={{ width: `${(rc / max) * 100}%` }} title="React Compiler"><span>{rc.toFixed(2)} ms</span></div>
-                    <div className="bar ours" style={{ width: `${(sig / max) * 100}%` }} title={`React Compiler + ${NAME}`}><span>{sig.toFixed(2)} ms</span></div>
-                  </div>
-                  <Verdict x={react / sig} />
-                  <Verdict x={rc / sig} />
-                </div>
-              );
-            })}
-          </div>
-          <div className="bench-key">
-            <span><i className="plain" />React</span>
-            <span><i />React Compiler</span>
-            <span><i className="ours" />React Compiler + {NAME}</span>
-          </div>
+          <BenchChart
+            rows={BENCH_ROWS}
+            subtitle={`Against React Compiler alone · React 19.3 · median of ${bench.rounds} runs in Chromium`}
+          />
           <p className="bench-note">
             Plain React is the same source with no compiler; the list’s rows use memo, as a tuned app would. React Compiler alone
             helps most on the large component. New rows pay for React’s elements and for their own bindings, so creating UI costs
             more. Layout and paint are the same in every build and often take most of a frame.{' '}
-            <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a>
+            <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a> ·{' '}
+            <a href={`${BASE_PATH}/benchmark.png`} download>Download this chart as an image</a>
           </p>
         </div>
       </section>

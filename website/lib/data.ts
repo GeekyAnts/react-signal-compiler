@@ -1,6 +1,7 @@
 // What scripts/compile-examples.ts generated: sources, compiler output, reports, benchmark results.
 import examplesJson from '@/generated/examples.json';
 import benchJson from '@/generated/bench.json';
+import timingsJson from '@/data/timings.json';
 
 export interface Report {
   components: {
@@ -30,3 +31,13 @@ export interface BenchSuite {
 }
 
 export const bench = benchJson as unknown as { date: string; rounds: number; suites: BenchSuite[] };
+
+/** One example's timed test: milliseconds per update in each build. */
+export interface Timing {
+  react: number;
+  rc: number;
+  signals: number;
+}
+
+/** The playground's timed test, run for every example by scripts/timings.mjs. */
+export const timings = timingsJson as unknown as { date: string | null; browser: string | null; machine: string | null; loads: number; examples: Record<string, Timing> };

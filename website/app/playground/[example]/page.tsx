@@ -7,11 +7,19 @@ import { CodeTabs } from '@/components/CodeTabs';
 import { ExampleRunner } from '@/components/ExampleRunner';
 import { ReportTable } from '@/components/ReportTable';
 import { highlight } from '@/components/highlight';
-import { examples } from '@/lib/data';
+import { examples, timings } from '@/lib/data';
 import { EXAMPLES, exampleBySlug } from '@/lib/examples';
 import { NAME, REPO } from '@/lib/site';
 
 export const dynamicParams = false;
+
+/** The timed test's result for this example when the site was built, if it has one. */
+function measuredFor(slug: string) {
+  const t = timings.examples[slug];
+  if (!t || !timings.date) return undefined;
+  const date = new Date(timings.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return { ...t, where: `${timings.browser} on an ${timings.machine}, ${date}` };
+}
 
 export function generateStaticParams() {
   return EXAMPLES.map((e) => ({ example: e.slug }));
@@ -49,7 +57,7 @@ export default async function ExamplePage({ params }: { params: Promise<{ exampl
         <h1 className="page-title">{meta.title}</h1>
         <p className="page-intro">{meta.intro}</p>
         <div className="block">
-          <ExampleRunner name={meta.module} step={meta.step} height={meta.height} />
+          <ExampleRunner name={meta.module} step={meta.step} height={meta.height} measured={measuredFor(meta.slug)} />
         </div>
         <div className="block">
           <h2 className="block-title">What the compiler decided</h2>

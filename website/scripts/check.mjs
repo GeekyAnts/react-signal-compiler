@@ -70,8 +70,8 @@ for (const [href, title] of links) {
   await page.waitForSelector('.runner-panes .pane-body > div > *', { timeout: 10000 });
   await page.waitForTimeout(300);
   await page.click('button:has-text("Simulate and time")');
-  await page.waitForSelector('.result', { timeout: 30000 });
-  const [vsRc, vsReact] = (await page.locator('.result b').allTextContents()).map((t) => t.replace(' JavaScript per update', ''));
+  await page.waitForSelector('.result[data-rc]', { timeout: 120000 });
+  const [vsRc, vsReact] = (await page.locator('.result[data-rc] b').allTextContents()).map((t) => t.replace(' JavaScript per update', ''));
   const counts = await page.locator('.runner-panes .pane-head button.metric b').allTextContents();
   const same = await page.locator('.runner-panes .pane-body').evaluateAll((els) => els[0].innerHTML === els[1].innerHTML);
   const active = await page.locator('.sidebar a.active').evaluate((a) => a.lastChild.textContent);

@@ -9,3 +9,5 @@ export const SITE_URL = 'https://geekyants.github.io/react-signal-compiler';
 /** For search results and link previews: under 160 characters. */
 export const DESCRIPTION =
   'A compiler that turns React useState into direct DOM updates where it is safe, and leaves the rest to React. No new APIs; it runs before React Compiler.';
+/** The path the site is served under: /react-signal-compiler on GitHub Pages, empty locally. */
+export const BASE_PATH = process.env.BASE_PATH ?? '';
