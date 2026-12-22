@@ -66,14 +66,14 @@ const VITE = `// vite.config.ts
 import { defineConfig } from 'vite';
 import signals from '@react-signal-compiler/vite';
 
+// Instead of @vitejs/plugin-react: it compiles
+// JSX and TypeScript, then runs React Compiler.
 export default defineConfig({
-  plugins: [signals({ reactCompiler: true })],
+  plugins: [signals()],
 });`;
 
-const CLONE = `git clone ${REPO}.git
-cd react-signal-compiler
-pnpm install
-pnpm test`;
+const INSTALL = `npm install @react-signal-compiler/react
+npm install -D @react-signal-compiler/vite`;
 
 const ROADMAP: [string, string, [string, string][]][] = [
   ['Built', 'done', [
@@ -298,16 +298,17 @@ export default function Home() {
       <section className="section" id="start">
         <div className="wrap">
           <Head title="One plugin, in front of React Compiler">
-            Server rendering produces the same HTML, and hydration attaches the bindings afterwards. The packages are not on npm
-            yet; clone the repository to try it.
+            Install it from npm and swap it in for <code>@vitejs/plugin-react</code>. Server rendering produces the same HTML, and
+            hydration attaches the bindings afterwards. Version 0.1: a research prototype, not production-ready, and no Fast
+            Refresh yet.
           </Head>
           <div className="split">
+            <CodeBlock title="Terminal" code={INSTALL} plain />
             <CodeBlock title="vite.config.ts" code={VITE} />
-            <CodeBlock title="Terminal" code={CLONE} plain />
           </div>
           <ul className="checks">
             <li>React 19 on the web</li>
-            <li>Babel 8, through Vite or your own config</li>
+            <li>Vite 7 or later, or Babel 8 with <code>@react-signal-compiler/compiler</code></li>
             <li>React Compiler optional, recommended</li>
             <li>Opt out anywhere with <code>'use no signals'</code></li>
             <li>See every decision with <code>report: 'summary'</code></li>
