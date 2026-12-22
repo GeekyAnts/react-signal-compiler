@@ -26,6 +26,8 @@ const BENCH: [string, string, string][] = [
   ['list-update', 'Edit 100 rows', 'in a list of 1,000'],
   ['ticker', 'Stream live prices', 'into a 2,500-cell table'],
   ['list-swap', 'Swap two rows', 'in a list of 1,000'],
+  ['balls', 'Move 1,000 balls', 'every ball, every frame'],
+  ['balls-state', 'Move 1,000 balls', 'positions in an array in state'],
   ['list-plain-parent', 'Edit 100 rows', 'when the list is not compiled'],
   ['list-replace', 'Replace every row', '1,000 new rows'],
 ];
@@ -69,11 +71,18 @@ const ROADMAP: [string, string, [string, string][]][] = [
   ]],
 ];
 
-const LIMITS: [string, string][] = [
-  ['Structure is still React’s', 'Adding, removing and moving elements goes through reconciliation, as it does today.'],
+const LIMITS: [string, ReactNode][] = [
+  ['Structure is still React’s', 'Adding, removing and moving elements goes through reconciliation, and value, checked and selected stay with React.'],
   ['Creating UI costs more', 'A new row pays for React’s elements and for its own bindings.'],
+  [
+    'Nothing to skip, nothing gained',
+    <>
+      When every element changes on every frame, as in the{' '}
+      <Link href="/playground/balls/" className="link">balls test</Link>, it reaches about the same frame rate as React Compiler:
+      restyling and painting every element costs the same. With positions in an array in state it uses more JavaScript.
+    </>,
+  ],
   ['No time slicing for bindings', 'startTransition and Suspense cannot hold back a value written directly.'],
-  ['Form values stay with React', 'value, checked and selected are tracked, never written directly.'],
   ['Timers read the latest value', 'A callback that fires later sees the current state, not the state of the render that created it.'],
   ['Only useState is taken over', 'Redux, Zustand, Jotai, useReducer and context re-render as they do today. useState next to them is still compiled.'],
   ['Code it cannot see', 'Uncompiled components get plain values, and a component that spreads its props never accepts signals.'],
@@ -272,7 +281,8 @@ export default function Home() {
           <p className="bench-note">
             Plain React is the same source with no compiler; the list’s rows use memo, as a tuned app would. React Compiler alone
             helps most on the large component. New rows pay for React’s elements and for their own bindings, so creating UI costs
-            more. Layout and paint are the same in every build and often take most of a frame.{' '}
+            more. Layout and paint are the same in every build and often take most of a frame. The two balls rows were measured a
+            day later than the rest, after a compiler change that affects only them.{' '}
             <a href={`${REPO}/tree/main/bench`}>Benchmark code and full results</a> ·{' '}
             <a href={`${BASE_PATH}/benchmark.png`} download>Download this chart as an image</a>
           </p>

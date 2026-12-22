@@ -7,7 +7,7 @@
     {
       "name": "ticker",
       "title": "Ticker table",
-      "description": "500 rows × 5 cells; each tick changes half the cells (price text and up/down class).",
+      "description": "500 rows \u00d7 5 cells; each tick changes half the cells (price text and up/down class).",
       "bound": true,
       "iterations": 60,
       "sameDom": true,
@@ -783,6 +783,166 @@
       },
       "jsSpeedup": 1.9085779441001038,
       "taskSpeedup": 1.1432810745167503
+    },
+    {
+      "name": "balls",
+      "title": "Balls, position from the frame",
+      "description": "1,000 balls; each frame every ball computes its transform from a frame counter passed as a prop.",
+      "bound": true,
+      "iterations": 60,
+      "sameDom": true,
+      "variants": {
+        "react": {
+          "jsMs": 4.921316666666663,
+          "renderMs": 5.543999999999995,
+          "jsSamples": [
+            4.718016666666662,
+            5.62736666666667,
+            6.143083333333327,
+            4.921316666666663,
+            4.736449999999999
+          ],
+          "scriptMs": 4.760199999999999,
+          "taskMs": 10.728433333333331,
+          "layoutMs": 3.305133333333333,
+          "renders": 1001,
+          "taskSamples": [
+            10.208583333333335,
+            12.224199999999998,
+            13.813899999999999,
+            10.728433333333331,
+            10.21395
+          ]
+        },
+        "react-compiler": {
+          "jsMs": 5.1427666666666605,
+          "renderMs": 5.21593333333333,
+          "jsSamples": [
+            6.086566666666668,
+            5.4182,
+            5.1427666666666605,
+            4.999049999999995,
+            5.104366666666663
+          ],
+          "scriptMs": 4.978483333333333,
+          "taskMs": 10.874116666666666,
+          "layoutMs": 3.114716666666667,
+          "renders": 1001,
+          "taskSamples": [
+            12.573799999999999,
+            11.279433333333335,
+            10.445250000000001,
+            10.421116666666666,
+            10.874116666666666
+          ]
+        },
+        "signals+react-compiler": {
+          "jsMs": 5.360533333333331,
+          "renderMs": 5.781899999999995,
+          "jsSamples": [
+            5.360533333333331,
+            6.214283333333333,
+            7.101783333333331,
+            4.997700000000001,
+            4.997016666666663
+          ],
+          "scriptMs": 5.27555,
+          "taskMs": 11.6019,
+          "layoutMs": 3.3294166666666665,
+          "renders": 0,
+          "taskSamples": [
+            11.6019,
+            12.834900000000001,
+            14.571000000000002,
+            10.633816666666666,
+            10.368083333333331
+          ]
+        }
+      },
+      "jsSpeedup": 0.9593759327430099,
+      "taskSpeedup": 0.9372703321582383,
+      "date": "2026-12-22T06:36:42.932Z",
+      "rounds": 5
+    },
+    {
+      "name": "balls-state",
+      "title": "Balls, positions in state",
+      "description": "1,000 balls; each frame replaces an array of positions held in state.",
+      "bound": true,
+      "iterations": 60,
+      "sameDom": true,
+      "variants": {
+        "react": {
+          "jsMs": 5.379533333333333,
+          "renderMs": 6.099550000000004,
+          "jsSamples": [
+            4.914249999999998,
+            5.126066666666665,
+            6.913700000000003,
+            6.092533333333335,
+            5.379533333333333
+          ],
+          "scriptMs": 5.26935,
+          "taskMs": 11.809766666666668,
+          "layoutMs": 3.6172999999999997,
+          "renders": 1001,
+          "taskSamples": [
+            10.746716666666668,
+            11.062816666666667,
+            14.817799999999998,
+            13.137566666666666,
+            11.809766666666668
+          ]
+        },
+        "react-compiler": {
+          "jsMs": 6.140899999999996,
+          "renderMs": 5.874149999999996,
+          "jsSamples": [
+            5.778916666666665,
+            6.140899999999996,
+            7.061899999999997,
+            5.117549999999999,
+            8.297800000000002
+          ],
+          "scriptMs": 5.866033333333332,
+          "taskMs": 12.398116666666667,
+          "layoutMs": 3.5775,
+          "renders": 1001,
+          "taskSamples": [
+            11.878283333333334,
+            12.398116666666667,
+            14.87106666666667,
+            10.8622,
+            17.012583333333332
+          ]
+        },
+        "signals+react-compiler": {
+          "jsMs": 7.221033333333336,
+          "renderMs": 6.421516666666663,
+          "jsSamples": [
+            7.221033333333336,
+            5.777733333333334,
+            10.31435,
+            6.120649999999998,
+            7.353099999999999
+          ],
+          "scriptMs": 7.006966666666666,
+          "taskMs": 14.20985,
+          "layoutMs": 3.8934000000000006,
+          "renders": 0,
+          "taskSamples": [
+            14.361666666666665,
+            11.531466666666669,
+            19.924816666666665,
+            11.932599999999999,
+            14.20985
+          ]
+        }
+      },
+      "jsSpeedup": 0.8504184534992674,
+      "taskSpeedup": 0.8725015863409302,
+      "date": "2026-12-22T06:36:42.932Z",
+      "rounds": 5
     }
   ]
 }

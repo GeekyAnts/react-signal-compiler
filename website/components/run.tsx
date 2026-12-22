@@ -37,7 +37,9 @@ export function useExample(name: string | null): Record<Variant, Build> | null {
 
 /** Calls onReady once everything inside it has mounted (a parent's effect runs after its children's). */
 function $Ready({ onReady, children }: { onReady?: () => void; children: ReactNode }) {
-  useEffect(() => onReady?.(), []);
+  useEffect(() => {
+    onReady?.();
+  }, []);
   return children;
 }
 

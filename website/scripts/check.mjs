@@ -67,6 +67,20 @@ for (const [href, title] of links) {
   if (!/\/playground\/[a-z-]+\/$/.test(href) || href.endsWith('/editor/')) continue;
   await page.click(`.sidebar a[href="${href}"]`);
   await page.waitForURL(`**${href}`);
+  if (href.endsWith('/balls/')) {
+    // One build at a time: the timed test, then the limit search and its chart.
+    await page.waitForSelector('.balls-stage .ball', { timeout: 15000 });
+    await page.click('button:has-text("Simulate and time")');
+    await page.waitForSelector('.result[data-rc]', { timeout: 180000 });
+    const [vsRc, vsReact] = (await page.locator('.result[data-rc] b').allTextContents()).map((t) => t.replace(' JavaScript per frame', ''));
+    const balls = await page.locator('.balls-stage .ball').count();
+    await page.click('button:has-text("Find the limit")');
+    await page.waitForSelector('button:has-text("Find the limit"):not([disabled])', { timeout: 300000 });
+    const legend = (await page.locator('.ramp-legend span').allTextContents()).join(' | ');
+    const lines = await page.locator('.ramp polyline').count();
+    console.log(`  ${title.padEnd(16)} vs RC ${vsRc.padEnd(12)} vs React ${vsReact.padEnd(12)} balls after test ${balls}, limit: ${legend}${lines === 3 ? '' : ` (${lines} chart lines!)`}`);
+    continue;
+  }
   await page.waitForSelector('.runner-panes .pane-body > div > *', { timeout: 10000 });
   await page.waitForTimeout(300);
   await page.click('button:has-text("Simulate and time")');

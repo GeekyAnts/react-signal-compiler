@@ -13,6 +13,8 @@ export interface ExampleMeta {
   step: Step;
   /** The pane's height once the example has mounted, reserved before then so the page below does not move. */
   height: number;
+  /** A page of its own instead of the two panes: the balls test runs one build at a time. */
+  lab?: 'balls';
 }
 
 export const EXAMPLES: ExampleMeta[] = [
@@ -114,6 +116,16 @@ export const EXAMPLES: ExampleMeta[] = [
     intro: 'The triangle demo first shown for React Fiber’s time slicing and later rebuilt by fine-grained frameworks such as Solid, written as plain React: 1,093 triangle components ending in 729 dots. The scale changes every frame and every dot’s number each second; hover any dot. With React Compiler alone the demo re-renders every frame and all 1,822 components every second; with the signal build the scale is a style binding, the number reaches each dot as a signal, and nothing re-renders.',
     step: 'driver',
     height: 366,
+  },
+  {
+    slug: 'balls',
+    module: 'balls',
+    title: 'Balls',
+    summary: 'Every ball moves every frame',
+    intro: 'The classic stress test: balls moving diagonally across the stage, every one of them on every frame. Run each build on its own, change the number of balls, or find the limit: how many balls each build moves at full frame rate. Fine-grained updates pay off when a few of many things change; here everything changes, so there is little to skip. The timed test shows less JavaScript for the update itself, but every ball is still restyled and painted, at the same cost in every build: all three reach about the same number of balls, and the benchmark, which counts all JavaScript on the main thread, has them even. Each ball works out its position from a frame counter, and the compiler folds that position straight into a style binding.',
+    step: 'driver',
+    height: 380,
+    lab: 'balls',
   },
 ];
 

@@ -32,6 +32,8 @@ const ITERATIONS: Record<string, number> = {
   'list-replace': 30,
   'list-plain-parent': 60,
   form: 60,
+  balls: 60,
+  'balls-state': 60,
 };
 const WARMUP = 10;
 
@@ -163,7 +165,7 @@ async function main() {
 
   const results: any = { date: new Date().toISOString(), browser: browser.version(), throttle: THROTTLE, rounds: ROUNDS, suites: [] };
   for (const suite of suites) {
-    if (ONLY && suite.name !== ONLY) continue;
+    if (ONLY && !ONLY.split(',').includes(suite.name)) continue;
     const n = ITERATIONS[suite.name] ?? 100;
     const samples: Record<string, Sample[]> = Object.fromEntries(variants.map((v) => [v, []]));
     const htmls: Record<string, string> = {};
@@ -209,7 +211,19 @@ async function main() {
   server.close();
   mkdirSync(join(here, 'results'), { recursive: true });
   const name = `${THROTTLE > 1 ? `throttle${THROTTLE}-` : ''}latest.json`;
-  writeFileSync(join(here, 'results', name), JSON.stringify(results, null, 2));
+  const file = join(here, 'results', name);
+  // --suite runs one suite: keep the other suites' results, replace this one's.
+  if (ONLY && existsSync(file)) {
+    const previous = JSON.parse(readFileSync(file, 'utf8'));
+    for (const s of results.suites) {
+      s.date = results.date;
+      s.rounds = ROUNDS;
+      const i = previous.suites.findIndex((p: any) => p.name === s.name);
+      if (i === -1) previous.suites.push(s);
+      else previous.suites[i] = s;
+    }
+    writeFileSync(file, JSON.stringify(previous, null, 2));
+  } else writeFileSync(file, JSON.stringify(results, null, 2));
   console.log(`wrote bench/results/${name}`);
 }
 

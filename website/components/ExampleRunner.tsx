@@ -15,13 +15,13 @@ import { VARIANTS, fmtInt, fmtMs, mountHidden, stepOnce, timedBatch, timedStep, 
 type Timed = 'react' | Variant;
 
 /** "4.1× less", "1.3× more" or "About the same", and its class: JavaScript of the baseline over ours. */
-function compare(base: number, ours: number): [string, string] {
+export function compare(base: number, ours: number): [string, string] {
   const v = verdict(base, ours);
   return v.kind === 'same' ? ['About the same', ''] : [`${v.x} ${v.word}`, v.kind];
 }
 
 /** A comparison's figure, with its icon: lightning for less JavaScript, an hourglass for more. */
-function Figure({ base, ours, suffix = '' }: { base: number; ours: number; suffix?: string }) {
+export function Figure({ base, ours, suffix = '' }: { base: number; ours: number; suffix?: string }) {
   const [text, cls] = compare(base, ours);
   return (
     <b className={cls}>
