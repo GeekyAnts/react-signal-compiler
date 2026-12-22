@@ -117,14 +117,10 @@ export default function Home() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <section className="hero">
         <div className="wrap">
-          <a className="pill" href={REPO}>
-            <span className="dot" />
-            Research prototype, open source on GitHub
-          </a>
           <h1>{NAME}</h1>
           <p className="subtitle">Fine-grained updates for the React you already write</p>
           <a className="hero-stat" href="#benchmarks">
-            <Bolt size={18} />
+            <Bolt size={14} />
             Up to {fmtX(BEST)} less JavaScript per update than React Compiler
             <span aria-hidden="true">→</span>
           </a>
@@ -136,9 +132,6 @@ export default function Home() {
             <a className="btn primary" href="#start">Get started</a>
             <Link className="btn" href="/playground/">Open the playground</Link>
           </div>
-          <p className="byline">
-            By <a href={AUTHOR_URL}>{AUTHOR}</a> at <a href={ORG_URL}>{ORG}</a>
-          </p>
           <p className="fineprint">An independent research project. Not affiliated with, or endorsed by, the React team or Meta.</p>
           <DemoPanes
               frame="window"
