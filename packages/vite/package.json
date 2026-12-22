@@ -1,18 +1,58 @@
 {
   "name": "@react-signal-compiler/vite",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Vite plugin for React Signal Compiler: runs it, then React Compiler, on your components.",
+  "license": "MIT",
+  "author": "Sanket Sahu (https://x.com/sanketsahu)",
+  "homepage": "https://geekyants.github.io/react-signal-compiler/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GeekyAnts/react-signal-compiler.git",
+    "directory": "packages/vite"
+  },
+  "bugs": "https://github.com/GeekyAnts/react-signal-compiler/issues",
+  "keywords": [
+    "react",
+    "signals",
+    "vite-plugin",
+    "vite",
+    "compiler",
+    "react-compiler"
+  ],
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts.mjs dist",
+    "prepack": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts.mjs dist"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
   "dependencies": {
-    "@react-signal-compiler/compiler": "workspace:*"
+    "@react-signal-compiler/compiler": "workspace:*",
+    "@babel/core": "^8.1.9",
+    "@babel/plugin-transform-react-jsx": "^8.1.5",
+    "@babel/preset-typescript": "^8.1.8",
+    "babel-plugin-react-compiler": "^1.0.0"
   },
   "peerDependencies": {
-    "vite": ">=7",
-    "@babel/core": "^8.0.0"
+    "vite": ">=7"
   }
 }

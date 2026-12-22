@@ -5,6 +5,9 @@
  *     plugins: [signals({ reactCompiler: true })]
  */
 import { transformAsync, type PluginItem } from '@babel/core';
+import presetTypescript from '@babel/preset-typescript';
+import transformReactJsx from '@babel/plugin-transform-react-jsx';
+import reactCompiler from 'babel-plugin-react-compiler';
 import type { Plugin } from 'vite';
 import signalCompiler, { type Options as CompilerOptions } from '@react-signal-compiler/compiler';
 
@@ -26,21 +29,19 @@ export default function signals(options: SignalsViteOptions = {}): Plugin {
     enforce: 'pre',
     async transform(code, id) {
       const file = id.split('?')[0]!;
-      if (!include.test(file) || file.includes('/node_modules/') || file.includes('/packages/')) return null;
+      if (!include.test(file) || file.includes('/node_modules/')) return null;
       const plugins: PluginItem[] = [];
       const signals = options.signals ?? true;
       if (signals) plugins.push([signalCompiler, signals === true ? {} : signals]);
-      if (options.reactCompiler ?? true) {
-        const { default: reactCompiler } = await import('babel-plugin-react-compiler');
-        plugins.push([reactCompiler, { target: '19' }]);
-      }
-      plugins.push(['@babel/plugin-transform-react-jsx', { runtime: 'automatic' }]);
+      if (options.reactCompiler ?? true) plugins.push([reactCompiler, { target: '19' }]);
+      // The plugins themselves, not their names: Babel would look names up from the app's folder.
+      plugins.push([transformReactJsx, { runtime: 'automatic' }]);
       const result = await transformAsync(code, {
         filename: file,
         babelrc: false,
         configFile: false,
         sourceMaps: true,
-        presets: file.endsWith('.tsx') ? ['@babel/preset-typescript'] : [],
+        presets: file.endsWith('.tsx') ? [presetTypescript] : [],
         plugins,
       });
       if (!result?.code) return null;

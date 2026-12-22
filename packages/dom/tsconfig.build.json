@@ -1,0 +1,29 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": "src",
+    "outDir": "dist",
+    "declaration": true,
+    "sourceMap": true,
+    "inlineSources": true,
+    "rewriteRelativeImportExtensions": true,
+    "paths": {
+      "@react-signal-compiler/core": [
+        "../core/dist/index.d.ts"
+      ],
+      "@react-signal-compiler/dom": [
+        "../dom/dist/index.d.ts"
+      ],
+      "@react-signal-compiler/react": [
+        "../react/dist/index.d.ts"
+      ],
+      "@react-signal-compiler/compiler": [
+        "../compiler/dist/index.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "src"
+  ]
+}

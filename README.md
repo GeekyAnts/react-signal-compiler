@@ -92,17 +92,33 @@ The benchmark needs Chromium for Playwright: `npx playwright-core install chromi
 
 ## Using it
 
+Research prototype, not production-ready; React DOM only. With Vite:
+
+```sh
+npm install @react-signal-compiler/react
+npm install -D @react-signal-compiler/vite
+```
+
 ```js
-// vite.config.js
+// vite.config.js (instead of @vitejs/plugin-react; no Fast Refresh yet)
 import signals from '@react-signal-compiler/vite';
-export default { plugins: [signals({ reactCompiler: true })] };
+export default { plugins: [signals()] };
 ```
 
-or in a Babel config, before React Compiler:
+or in a Babel config, before React Compiler (`npm install -D @react-signal-compiler/compiler babel-plugin-react-compiler`):
 
 ```js
-plugins: [['@react-signal-compiler/compiler', { report: 'summary' }], 'babel-plugin-react-compiler']
+plugins: [['@react-signal-compiler/compiler', { report: 'summary' }], ['babel-plugin-react-compiler', { target: '19' }]]
 ```
+
+| Package | |
+|---|---|
+| `@react-signal-compiler/vite` | Vite plugin: the signal compiler, then React Compiler |
+| `@react-signal-compiler/compiler` | The Babel plugin |
+| `@react-signal-compiler/react` | Runtime the compiled code imports (a dependency of your app) |
+| `@react-signal-compiler/core`, `/dom` | Signals and React DOM's write rules, used by the others |
+
+Releasing: `pnpm build:packages`, then `pnpm -r --filter "./packages/*" publish`. Inside this repository the packages point at their TypeScript source; `publishConfig` switches the published `exports` to `dist`.
 
 Escape hatches: `'use no signals'` (file or function), `/* @signals-skip */` (function), `/* @signals-track */` (one state variable), `SIGNALS_DISABLE=1` (everything).
 

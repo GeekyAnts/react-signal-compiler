@@ -1,9 +1,45 @@
 {
   "name": "@react-signal-compiler/dom",
-  "version": "0.0.0",
-  "private": true,
+  "version": "0.1.0",
+  "description": "DOM property and style writers that follow React DOM’s rules, used by React Signal Compiler.",
+  "license": "MIT",
+  "author": "Sanket Sahu (https://x.com/sanketsahu)",
+  "homepage": "https://geekyants.github.io/react-signal-compiler/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/GeekyAnts/react-signal-compiler.git",
+    "directory": "packages/dom"
+  },
+  "bugs": "https://github.com/GeekyAnts/react-signal-compiler/issues",
+  "keywords": [
+    "react-dom",
+    "dom",
+    "fine-grained"
+  ],
   "type": "module",
   "main": "./src/index.ts",
   "types": "./src/index.ts",
-  "exports": { ".": "./src/index.ts" }
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts.mjs dist",
+    "prepack": "tsc -p tsconfig.build.json && node ../../scripts/fix-dts.mjs dist"
+  },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  }
 }
