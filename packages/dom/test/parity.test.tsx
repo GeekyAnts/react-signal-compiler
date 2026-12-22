@@ -5,9 +5,8 @@
  * update to `to` or call our writer with `to`, and compare the element.
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { createElement } from 'react';
+import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { flushSync } from 'react-dom';
 import { isBindableProp, setProp, setStyle } from '@react-signal-compiler/dom';
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = false;
@@ -84,6 +83,12 @@ const STYLE_VALUES: unknown[] = [undefined, null, true, false, '', 0, 10, 1.5, '
 let container: HTMLDivElement;
 let root: Root;
 
+// Render through act(): every commit also schedules React's passive-effect
+// flush on its scheduler, and act runs that work before returning. With
+// flushSync, thousands of those callbacks could still be queued when the file
+// ended and run after the DOM environment was gone (window is not defined).
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
 beforeAll(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
@@ -94,11 +99,11 @@ afterAll(() => {
 function mount(element: React.ReactElement): void {
   container = document.createElement('div');
   root = createRoot(container);
-  flushSync(() => root.render(element));
+  act(() => root.render(element));
 }
 
 function unmount(): void {
-  flushSync(() => root.unmount());
+  act(() => root.unmount());
 }
 
 function render(c: Case, value: unknown): React.ReactElement {
@@ -135,7 +140,7 @@ describe('setProp matches React DOM', () => {
           // throws for a Symbol, so that starting state cannot exist.
           if (c.tag === 'img' && typeof from === 'symbol') continue;
           mount(render(c, from));
-          flushSync(() => root.render(render(c, to)));
+          act(() => root.render(render(c, to)));
           const expected = snapshot(target(c));
           unmount();
 
@@ -163,7 +168,7 @@ describe('setStyle matches React DOM', () => {
         for (const to of STYLE_VALUES) {
           const el = (v: unknown) => createElement('div', { style: { [name]: v } });
           mount(el(from));
-          flushSync(() => root.render(el(to)));
+          act(() => root.render(el(to)));
           const expected = container.firstElementChild!.getAttribute('style');
           unmount();
 
