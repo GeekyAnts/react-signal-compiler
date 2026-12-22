@@ -24,7 +24,7 @@ export function BenchChart({ rows, subtitle }: { rows: BenchRow[]; subtitle: str
     <figure className="bench-card" id="benchmark-card">
       <div className="bench-card-head">
         <div>
-          <h3>Up to {fmtX(best)} less JavaScript per update</h3>
+          <h3>Up to {fmtX(best)} less JavaScript execution time</h3>
           <p>{subtitle}</p>
         </div>
         <div className="bench-legend">

@@ -41,7 +41,7 @@ export default function PlaygroundHome() {
                       {v.kind === 'same' ? 'Same' : v.x}
                     </strong>
                     <span>
-                      {v.kind === 'same' ? 'JS as React Compiler' : `${v.word} JS than React Compiler`}
+                      {v.kind === 'same' ? 'JS time as React Compiler' : `${v.word} JS time than React Compiler`}
                       <small>{vReact.kind === 'same' ? 'same as plain React' : `${vReact.x} ${vReact.word} than plain React`}</small>
                     </span>
                   </span>
@@ -57,7 +57,7 @@ export default function PlaygroundHome() {
         </div>
         {timings.date && (
           <p className="cards-note">
-            JavaScript per update with {NAME} in front of React Compiler, from each example’s timed test: {timings.browser} on an{' '}
+            JavaScript execution time per update with {NAME} in front of React Compiler, from each example’s timed test: {timings.browser} on an{' '}
             {timings.machine}, {new Date(timings.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. These time
             updates only: building new UI costs more with {NAME}, as the <Link href="/#benchmarks" className="link">benchmarks</Link> show.
             Every example page runs the same test in your browser.

@@ -160,7 +160,7 @@ export function UpdateDiagram() {
       </div>
       <figcaption>
         One state change in a component with eight children, one of which shows the value. All three make the same DOM change.
-        Bars: JavaScript per update in the large-component benchmark (median of {bench.rounds} runs, Chromium). When state decides
+        Bars: JavaScript execution time per update in the large-component benchmark (median of {bench.rounds} runs, Chromium). When state decides
         which elements exist, React Signal Compiler leaves it to React, and the middle column applies.
       </figcaption>
     </figure>

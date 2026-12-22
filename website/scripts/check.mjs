@@ -72,7 +72,7 @@ for (const [href, title] of links) {
     await page.waitForSelector('.balls-stage .ball', { timeout: 15000 });
     await page.click('button:has-text("Simulate and time")');
     await page.waitForSelector('.result[data-rc]', { timeout: 180000 });
-    const [vsRc, vsReact] = (await page.locator('.result[data-rc] b').allTextContents()).map((t) => t.replace(' JavaScript per frame', ''));
+    const [vsRc, vsReact] = (await page.locator('.result[data-rc] b').allTextContents()).map((t) => t.replace(' JavaScript time per frame', ''));
     const balls = await page.locator('.balls-stage .ball').count();
     await page.click('button:has-text("Find the limit")');
     await page.waitForSelector('button:has-text("Find the limit"):not([disabled])', { timeout: 300000 });
@@ -85,7 +85,7 @@ for (const [href, title] of links) {
   await page.waitForTimeout(300);
   await page.click('button:has-text("Simulate and time")');
   await page.waitForSelector('.result[data-rc]', { timeout: 120000 });
-  const [vsRc, vsReact] = (await page.locator('.result[data-rc] b').allTextContents()).map((t) => t.replace(' JavaScript per update', ''));
+  const [vsRc, vsReact] = (await page.locator('.result[data-rc] b').allTextContents()).map((t) => t.replace(' JavaScript time per update', ''));
   const counts = await page.locator('.runner-panes .pane-head button.metric b').allTextContents();
   const same = await page.locator('.runner-panes .pane-body').evaluateAll((els) => els[0].innerHTML === els[1].innerHTML);
   const active = await page.locator('.sidebar a.active').evaluate((a) => a.lastChild.textContent);

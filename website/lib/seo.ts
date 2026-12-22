@@ -5,7 +5,7 @@ const IMAGE = {
   url: `${SITE_URL}/og.png`,
   width: 1200,
   height: 630,
-  alt: `${NAME}: fine-grained updates for the React you already write, with JavaScript per update for React, React Compiler and ${NAME}`,
+  alt: `${NAME}: fine-grained updates for the React you already write, with JavaScript execution time per update for React, React Compiler and ${NAME}`,
 };
 
 /** Shorten to a search-result-sized description, at a word boundary. */

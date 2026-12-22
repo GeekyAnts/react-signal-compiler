@@ -63,7 +63,7 @@ p { margin-top: 14px; font-size: 34px; font-weight: 510; letter-spacing: -0.02em
 <div class="by">by GeekyAnts</div>
 <h1>React Signal Compiler</h1>
 <p>Fine-grained updates for the React you already write</p>
-<div class="caption">JavaScript per update, large component</div>
+<div class="caption">JavaScript execution time per update, large component</div>
 <div class="bars">${rows
   .map(([name, ms, cls]) => {
     const on = Math.max(1, Math.round((ms / max) * 12));

@@ -311,7 +311,7 @@ export function BallsLab({ measured, height = 380 }: { measured?: Measured; heig
         <div className="result measured">
           <div className="result-figures">
             <div>
-              <Figure base={measured.rc} ours={measured.signals} suffix=" JavaScript per frame" />
+              <Figure base={measured.rc} ours={measured.signals} suffix=" JavaScript time per frame" />
               <small>than React Compiler alone ({fmtMs(measured.rc)} → {fmtMs(measured.signals)}, {fmtInt(TIMED_COUNT)} balls)</small>
             </div>
             <div>
@@ -326,7 +326,7 @@ export function BallsLab({ measured, height = 380 }: { measured?: Measured; heig
         <div className="result" data-react={result.react} data-rc={result.rc} data-signals={result.signals} data-n={result.n}>
           <div className="result-figures">
             <div>
-              <Figure base={result.rc} ours={result.signals} suffix=" JavaScript per frame" />
+              <Figure base={result.rc} ours={result.signals} suffix=" JavaScript time per frame" />
               <small>than React Compiler alone ({fmtMs(result.rc)} → {fmtMs(result.signals)}, {fmtInt(TIMED_COUNT)} balls)</small>
             </div>
             <div>

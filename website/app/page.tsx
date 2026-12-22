@@ -4,10 +4,11 @@ import { CodeBlock } from '@/components/CodeBlock';
 import { DemoPanes } from '@/components/DemoPanes';
 import { UpdateDiagram } from '@/components/UpdateDiagram';
 import { BenchChart, type BenchRow } from '@/components/BenchChart';
-import { Bolt } from '@/components/Icons';
+import { Bolt, Hourglass } from '@/components/Icons';
 import { fmtX } from '@/lib/verdict';
 import { highlight } from '@/components/highlight';
 import { bench, examples } from '@/lib/data';
+import { EXAMPLES } from '@/lib/examples';
 import { AUTHOR, AUTHOR_URL, BASE_PATH, DESCRIPTION, NAME, ORG, ORG_URL, REPO, SITE_URL } from '@/lib/site';
 
 function Head({ title, children }: { title: ReactNode; children?: ReactNode }) {
@@ -42,7 +43,24 @@ const BENCH_ROWS: BenchRow[] = BENCH.flatMap(([key, title, detail]) => {
 });
 
 /** The biggest win against React Compiler: the hero's figure, the same as the benchmark card's title. */
-const BEST = Math.max(...BENCH_ROWS.map((r) => r.rc / r.ours));
+const BEST = BENCH_ROWS.reduce((a, b) => (b.rc / b.ours > a.rc / a.ours ? b : a));
+
+/** How the hero names each suite, should it be the biggest win. */
+const HERO_CASE: Record<string, string> = {
+  'list-select': 'selecting one of 1,000 rows',
+  drag: 'dragging one of 300 cards',
+  dashboard: 'ticking a large dashboard',
+  form: 'typing into a 200-field form',
+  'list-update': 'editing 100 of 1,000 rows',
+  ticker: 'streaming 2,500 prices',
+};
+
+/** Playground examples linked from the landing page. */
+const MORE_DEMOS: [string, string, string][] = [
+  ['scoreboard', 'Scoreboard', '300 memoized rows, scored and selected without a render'],
+  ['sierpinski', 'Sierpinski triangle', '1,822 components, a new transform every frame'],
+  ['balls', 'Balls', 'Every ball moves every frame: where it stops helping'],
+];
 
 const VITE = `// vite.config.ts
 import { defineConfig } from 'vite';
@@ -97,8 +115,6 @@ const LIMITS: [string, ReactNode][] = [
 
 export default function Home() {
   const thermostat = examples.thermostat!;
-  const scoreboard = examples.scoreboard!;
-  const sierpinski = examples.sierpinski!;
   // Structured data for search engines: what this is, where the code is, who made it.
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -121,7 +137,7 @@ export default function Home() {
           <p className="subtitle">Fine-grained updates for the React you already write</p>
           <a className="hero-stat" href="#benchmarks">
             <Bolt size={14} />
-            Up to {fmtX(BEST)} less JavaScript per update than React Compiler
+            {fmtX(BEST.rc / BEST.ours)} less JavaScript execution time {HERO_CASE[BEST.key] ?? 'in the best case'}, vs React Compiler
             <span aria-hidden="true">→</span>
           </a>
           <p className="lede">
@@ -132,7 +148,10 @@ export default function Home() {
             <a className="btn primary" href="#start">Get started</a>
             <Link className="btn" href="/playground/">Open the playground</Link>
           </div>
-          <p className="fineprint">An independent research project. Not affiliated with, or endorsed by, the React team or Meta.</p>
+          <p className="fineprint">
+            An independent research project: not production-ready, React DOM only. Not affiliated with, or endorsed by, the React
+            team or Meta.
+          </p>
           <DemoPanes
               frame="window"
               name="thermostat"
@@ -150,13 +169,32 @@ export default function Home() {
         <div className="wrap">
           <Head title="Measured against React and React Compiler">
             The same apps, built three ways with React 19.3: plain React, React Compiler 1.0, and React Compiler with {NAME} in
-            front. JavaScript per update, median of {bench.rounds} runs in Chromium. Faster where an update touches little of the
+            front. JavaScript execution time per update, median of {bench.rounds} runs in Chromium. Faster where an update touches little of the
             page; slower where the page is being built.
           </Head>
           <BenchChart
             rows={BENCH_ROWS}
-            subtitle={`Against React Compiler alone · React 19.3 · median of ${bench.rounds} runs in Chromium`}
+            subtitle={`Per update, against React Compiler alone · React 19.3 · median of ${bench.rounds} runs in Chromium`}
           />
+          <div className="fit">
+            <div>
+              <h3 className="good"><Bolt size={16} />Good fit</h3>
+              <ul>
+                <li>Selecting in long lists and tables</li>
+                <li>Large forms, edited one field at a time</li>
+                <li>Dashboards and tickers where a few values change</li>
+                <li>Dragging, and other styles that follow the pointer</li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="poor"><Hourglass size={16} />Poor fit</h3>
+              <ul>
+                <li>Screens that mostly build new UI</li>
+                <li>Everything animating on every frame</li>
+                <li>Lists re-rendered by a parent that is not compiled</li>
+              </ul>
+            </div>
+          </div>
           <p className="bench-note">
             Plain React is the same source with no compiler; the list’s rows use memo, as a tuned app would. React Compiler alone
             helps most on the large component. New rows pay for React’s elements and for their own bindings, so creating UI costs
@@ -176,47 +214,7 @@ export default function Home() {
             shows it is written directly.
           </Head>
           <UpdateDiagram />
-        </div>
-      </section>
-
-      <section className="section" id="how">
-        <div className="wrap">
-          <Head title="Your component, compiled">
-            The compiler keeps your component and changes where its state goes. A value that only reaches text, attributes or
-            styles becomes a signal, and the elements it reaches get bindings. The virtual DOM still receives the current value,
-            so React and the page never disagree.
-          </Head>
-          <div className="split">
-            <CodeBlock title="What you write" code={thermostat.source} />
-            <CodeBlock title={`What ${NAME} emits`} code={thermostat.signals} tall />
-          </div>
-          <div className="columns notes">
-            <div>
-              <span className="tag">useSignalState</span>
-              <h3>Signals, not re-renders</h3>
-              <p>State becomes a signal, and <code>hot</code> a computed value. Changing it no longer runs the component.</p>
-            </div>
-            <div>
-              <span className="tag">useBind</span>
-              <h3>Bindings for what changes</h3>
-              <p>The reading, the class and the width are written directly, with React DOM’s own rules for each.</p>
-            </div>
-            <div>
-              <span className="tag">peek()</span>
-              <h3>Handlers see a snapshot</h3>
-              <p>Reads in handlers return the committed value, so <code>setTemp(temp + 1)</code> behaves exactly as in React.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap">
-          <Head title="React stays in charge">
-            Every read of every piece of state is classified at build time. Where a value can be served without a render, it is.
-            Where it can’t, the compiler steps aside, for that state in that component only.
-          </Head>
-          <div className="columns">
+          <div className="columns after-diagram">
             <div>
               <span className="tag">bound</span>
               <h3>Written to the DOM</h3>
@@ -251,43 +249,48 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="lists">
+      <section className="section" id="how">
         <div className="wrap">
-          <Head title="Lists that update row by row">
-            A keyed <code>map()</code> becomes a list whose rows receive their item as a signal. Scoring touches the rows whose
-            score changed; selecting touches two rows’ class. Adding, removing and moving rows is still React’s job.
+          <Head title="Your component, compiled">
+            The compiler keeps your component and changes where its state goes. A value that only reaches text, attributes or
+            styles becomes a signal, and the elements it reaches get bindings. The virtual DOM still receives the current value,
+            so React and the page never disagree.
           </Head>
-          <DemoPanes
-            name="scoreboard"
-            step="play"
-            steps={80}
-            interval={120}
-            playLabel="Simulate updates"
-            title={<><b>Scoreboard.tsx</b> &nbsp;300 memoized rows</>}
-          />
-          <div className="notes">
-            <CodeBlock title="Scoreboard.tsx" code={scoreboard.source} tall />
+          <div className="split">
+            <CodeBlock title="What you write" code={thermostat.source} />
+            <CodeBlock title={`What ${NAME} emits`} code={thermostat.signals} tall />
           </div>
-        </div>
-      </section>
-
-      <section className="section" id="triangle">
-        <div className="wrap">
-          <Head title="The triangle demo, in plain React">
-            The Sierpinski triangle was first shown for React Fiber’s time slicing, and fine-grained frameworks such as Solid
-            later rebuilt it to show they need none. Here it is as ordinary React: 729 dots, a scale that changes every frame, and
-            every dot’s number changing each second. Hover the dots.
-          </Head>
-          <DemoPanes
-            name="sierpinski"
-            step="driver"
-            steps={640}
-            interval={16}
-            playLabel="Simulate updates"
-            title={<><b>Sierpinski.tsx</b> &nbsp;1,822 components, a new scale every frame</>}
-          />
-          <div className="notes">
-            <CodeBlock title="Sierpinski.tsx" code={sierpinski.source} tall />
+          <div className="columns notes">
+            <div>
+              <span className="tag">useSignalState</span>
+              <h3>Signals, not re-renders</h3>
+              <p>State becomes a signal and <code>hot</code> a computed value; <code>level</code>, used once, goes straight into its binding. Changing state no longer runs the component.</p>
+            </div>
+            <div>
+              <span className="tag">useBind</span>
+              <h3>Bindings for what changes</h3>
+              <p>The reading, the class and the width are written directly, with React DOM’s own rules for each.</p>
+            </div>
+            <div>
+              <span className="tag">peek()</span>
+              <h3>Handlers see a snapshot</h3>
+              <p>Reads in handlers return the committed value, so <code>setTemp(temp + 1)</code> behaves exactly as in React.</p>
+            </div>
+          </div>
+          <div className="more-demos">
+            <h3>Bigger examples, in the playground</h3>
+            <div className="cards">
+              {MORE_DEMOS.map(([slug, title, summary]) => (
+                <Link key={slug} href={`/playground/${slug}/`} className="card">
+                  <b>{title}</b>
+                  <span>{summary}</span>
+                </Link>
+              ))}
+              <Link href="/playground/" className="card">
+                <b>All {EXAMPLES.length} examples →</b>
+                <span>Side by side, with re-render highlights and a timed test</span>
+              </Link>
+            </div>
           </div>
         </div>
       </section>
